@@ -119,7 +119,7 @@ export default function Campaign() {
     <div className="detailGrid">
       <section>
         <div className={`detailCover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0f766e' }}>
-          {c.coverImage ? <img src={c.coverImage} alt={`Imagem principal de ${c.title}`} /> : (c.emoji || '🎁')}
+          {c.coverImage ? <><img className="coverBg" src={c.coverImage} alt="" aria-hidden="true" /><img src={c.coverImage} alt={`Imagem principal de ${c.title}`} /></> : (c.emoji || '🎁')}
           <div className="badges"><i>{c.category}</i>{c.verified && <i className="ok">Verificada</i>}</div>
         </div>
         <div className="detailTitle"><small>{c.city}/{c.state}, por {c.organizer}</small><h1>{c.title}</h1>{c.status==='archived'&&<div className="archivedNotice">Campanha arquivada: não aceita novas participações. Os registros anteriores estão preservados.</div>}<p>{c.description}</p>

@@ -10,7 +10,7 @@ export default function CampaignCard({ campaign: c }) {
 
   return <Link className="card" to={`/campanha/${c.slug}`}>
     <div className={`cover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0b6b4f' }}>
-      {c.coverImage ? <img src={c.coverImage} alt="" loading="lazy" /> : <span aria-hidden="true">{c.emoji || '🎁'}</span>}
+      {c.coverImage ? <><img className="coverBg" src={c.coverImage} alt="" aria-hidden="true" loading="lazy" /><img src={c.coverImage} alt="" loading="lazy" /></> : <span aria-hidden="true">{c.emoji || '🎁'}</span>}
       <div className="badges"><i>{c.category}</i>{c.verified && <i className="ok">Verificada</i>}</div>
     </div>
     <div className="cardbody">
