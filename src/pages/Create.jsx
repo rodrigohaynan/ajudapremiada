@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { normalizePixKey } from '../utils/pix'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { dataService } from '../services/dataService'
@@ -169,8 +170,11 @@ export default function Create() {
       if (!form.drawRule.trim()) return 'Descreva a regra do sorteio.'
     }
     if (current === 4 && (!form.pixKey.trim() || !form.pixHolder.trim())) return 'Informe a chave Pix e o titular.'
+    if (current === 4 && !normalizePixKey(form.pixKey)) return 'Não reconhecemos a chave Pix. Use CPF, CNPJ, e-mail, celular com DDD ou chave aleatória.'
     return ''
   }
+
+  const pixKeyInfo = normalizePixKey(form.pixKey)
 
   const next = () => {
     const message = validateStep(step)
@@ -299,7 +303,9 @@ export default function Create() {
           <h2>04. Pix e mensagem</h2>
           <MercadoPagoConnect user={user} />
           <div className="editWarning">A conexão Mercado Pago é uma preparação para pagamentos automáticos. Até a homologação e a aprovação comercial da modalidade, os recebimentos continuam por Pix manual.</div>
-          <label>Chave Pix<input value={form.pixKey} onChange={e => u('pixKey', e.target.value)} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" /></label>
+          <label>Chave Pix<input value={form.pixKey} onChange={e => u('pixKey', e.target.value)} placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" />
+            {form.pixKey.trim() && <small className={'keyHint' + (pixKeyInfo ? '' : ' bad')}>{pixKeyInfo ? `Chave reconhecida: ${pixKeyInfo.label} (${pixKeyInfo.key})` : 'Chave não reconhecida. Celular deve ter DDD, por exemplo (67) 99999-9999.'}</small>}
+          </label>
           <label>Titular da chave<input value={form.pixHolder} onChange={e => u('pixHolder', e.target.value)} /></label>
           <label>Mensagem personalizada<textarea rows="4" value={form.customText} onChange={e => u('customText', e.target.value)} placeholder="Agradecimento, orientação ou chamada para compartilhar." /></label>
           <div className="notice"><b>Antes de publicar</b><p>O organizador responde pela veracidade das informações, prêmio, recebimento do Pix, regras, autorizações aplicáveis e realização/divulgação do resultado.</p></div>
