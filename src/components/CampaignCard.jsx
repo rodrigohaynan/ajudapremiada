@@ -9,17 +9,22 @@ export default function CampaignCard({ campaign: c }) {
   const pct = quantity ? Math.round(unavailable / quantity * 100) : 0
 
   return <Link className="card" to={`/campanha/${c.slug}`}>
-    <div className={`cover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0f766e' }}>
-      {c.coverImage ? <img src={c.coverImage} alt={`Capa de ${c.title}`} /> : <span>{c.emoji || '🎁'}</span>}
-      <div className="badges"><i>{c.category}</i>{c.verified && <i>✓ Verificada</i>}</div>
+    <div className={`cover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0b6b4f' }}>
+      {c.coverImage ? <img src={c.coverImage} alt="" loading="lazy" /> : <span aria-hidden="true">{c.emoji || '🎁'}</span>}
+      <div className="badges"><i>{c.category}</i>{c.verified && <i className="ok">Verificada</i>}</div>
     </div>
     <div className="cardbody">
-      <small>📍 {c.city}/{c.state}</small>
+      <small className="where">{c.city}/{c.state}</small>
       <h3>{c.title}</h3>
-      <p>por {c.organizer}</p>
-      <div className="prize"><small>Prêmio</small><b>{c.prizes?.[0] || 'Prêmio da campanha'}</b></div>
-      <div className="progress" role="progressbar" aria-label="Números indisponíveis" aria-valuenow={unavailable} aria-valuemin={0} aria-valuemax={quantity}><i style={{ width: `${pct}%` }} /></div>
-      <div className="cardfoot"><span>{unavailable} indisponíveis · {available} livres</span><b>{money(c.price)} <small>/ número</small></b></div>
+      <p className="by">por {c.organizer}</p>
+      <p className="prizeLine"><span>Prêmio</span>{c.prizes?.[0] || 'Prêmio da campanha'}</p>
+    </div>
+    <div className="stub">
+      <div className="stubPrice"><b>{money(c.price)}</b><small>por número</small></div>
+      <div className="stubFill">
+        <div className="progress" role="progressbar" aria-label="Números já reservados" aria-valuenow={unavailable} aria-valuemin={0} aria-valuemax={quantity}><i style={{ width: `${pct}%` }} /></div>
+        <small>{available} de {quantity} livres</small>
+      </div>
     </div>
   </Link>
 }

@@ -167,7 +167,7 @@ export default function StatusShare({campaign}){
     }else{download();setNotice('Imagem baixada. Abra o Status no WhatsApp, selecione a imagem e adicione uma figurinha de link.')}
   }
   return <section className="statusShare">
-    <h3>📲 Compartilhe os números no Status</h3>
+    <h3>Divulgue no Status do WhatsApp</h3>
     <p>Gere uma imagem com números <b>disponíveis e indisponíveis</b>, sem revelar quais estão reservados ou pagos. Inclui valor, QR Code e endereço da campanha. Qualquer visitante pode compartilhar.</p>
     <button className="btn primary" type="button" onClick={create} disabled={working}>{working?'Gerando arte…':'Gerar imagem para Status'}</button>
     {preview&&<div className="statusSharePreview">

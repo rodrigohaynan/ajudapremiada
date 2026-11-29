@@ -88,7 +88,7 @@ export default function Create() {
     return <main className="shell page"><div className="empty"><h2>Carregando campanha…</h2></div></main>
   }
   if (!user) {
-    return <main className="shell page"><div className="empty"><b>🔒</b><h1>Entre para criar uma campanha</h1><p>Sua conta reúne campanhas e participações.</p><Link className="btn primary" to="/entrar">Entrar ou cadastrar</Link></div></main>
+    return <main className="shell page"><div className="empty"><h1>Entre para criar uma campanha</h1><p>Sua conta reúne campanhas e participações.</p><Link className="btn primary" to="/entrar">Entrar ou cadastrar</Link></div></main>
   }
 
   if (isEdit && !ownedCampaign) {
@@ -97,7 +97,7 @@ export default function Create() {
 
   if (isEdit && ownedCampaign?.status === 'archived') {
     return <main className="shell page">
-      <div className="empty"><b>📁</b><h1>Campanha arquivada</h1>
+      <div className="empty"><h1>Campanha arquivada</h1>
         <p>Ela não recebe novas participações. Os registros e comprovantes anteriores foram preservados.</p>
         <Link className="btn primary" to={'/campanha/'+ownedCampaign.slug}>Consultar campanha</Link>
         <Link className="btn ghost" to="/painel?tab=owned">Voltar às minhas campanhas</Link>
@@ -236,8 +236,8 @@ export default function Create() {
 
   return <main className="create"><div className="shell">
     <div className="createHead">
-      <div><span className="eyebrow">{isEdit ? 'EDITAR CAMPANHA' : 'NOVA CAMPANHA'}</span><h1>{isEdit ? 'Atualize sua campanha' : 'Crie sua campanha no Ajude e Ganhe'}</h1><p>{isEdit ? 'Altere a foto e os dados da campanha sem mudar o link.' : 'Organize as informações antes de divulgar.'}</p>{isEdit && <Link to="/painel" className="back">← Voltar ao painel</Link>}</div>
-      <div className="stepper">{[1, 2, 3, 4].map(n => <i key={n} className={n <= step ? 'active' : ''}>{n}</i>)}</div>
+      <div><span className="eyebrow">{isEdit ? 'Editar campanha' : 'Nova campanha'}</span><h1>{isEdit ? 'Atualize sua campanha' : 'Crie sua campanha no Ajude e Ganhe'}</h1><p>{isEdit ? 'Altere a foto e os dados da campanha sem mudar o link.' : 'Organize as informações antes de divulgar.'}</p>{isEdit && <Link to="/painel" className="back">Voltar ao painel</Link>}</div>
+      <ol className="stepper" aria-label={`Etapa ${step} de 4`}>{['Causa', 'Prêmios', 'Sorteio', 'Pix'].map((label, i) => <li key={label} className={i + 1 < step ? 'done' : i + 1 === step ? 'active' : ''} aria-current={i + 1 === step ? 'step' : undefined}><i>{i + 1}</i><span>{label}</span></li>)}</ol>
     </div>
 
     <div className="createGrid">
@@ -302,7 +302,7 @@ export default function Create() {
           <label>Chave Pix<input value={form.pixKey} onChange={e => u('pixKey', e.target.value)} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" /></label>
           <label>Titular da chave<input value={form.pixHolder} onChange={e => u('pixHolder', e.target.value)} /></label>
           <label>Mensagem personalizada<textarea rows="4" value={form.customText} onChange={e => u('customText', e.target.value)} placeholder="Agradecimento, orientação ou chamada para compartilhar." /></label>
-          <div className="notice"><b>⚠ Antes de publicar</b><p>O organizador responde pela veracidade das informações, prêmio, recebimento do Pix, regras, autorizações aplicáveis e realização/divulgação do resultado.</p></div>
+          <div className="notice"><b>Antes de publicar</b><p>O organizador responde pela veracidade das informações, prêmio, recebimento do Pix, regras, autorizações aplicáveis e realização/divulgação do resultado.</p></div>
         </>}
 
         {error && <div className="error">{error}</div>}
@@ -310,7 +310,7 @@ export default function Create() {
       </section>
 
       <aside className="preview">
-        <span className="eyebrow">PRÉVIA</span>
+        <span className="eyebrow">Prévia do cartão</span>
         <div className={`previewCover ${form.coverImage ? 'withImage' : ''}`} style={{ '--accent': form.accent }}>{form.coverImage ? <img src={form.coverImage} alt="Capa da campanha" /> : form.emoji}</div>
         <small>{form.category} • {form.city}/{form.state}</small>
         <h3>{form.title || 'Título da sua campanha'}</h3>
@@ -323,7 +323,7 @@ export default function Create() {
 
     {isEdit && <section className="manageCampaign" aria-label="Gerenciar campanha">
       <div>
-        <span className="eyebrow">GERENCIAMENTO</span>
+        <span className="eyebrow">Gerenciamento</span>
         <h2>Gerenciar esta campanha</h2>
         {lifecycle?.canDelete ? <>
           <p>Nenhuma participação foi registrada. É possível excluir definitivamente esta campanha.</p>

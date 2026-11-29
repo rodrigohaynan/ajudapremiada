@@ -58,15 +58,15 @@ export default function Dashboard(){
    }finally{setContactBusy(false)}
  }
  if(loading)return <main className="shell page"><div className="empty"><b>…</b><h1>Carregando sua conta</h1></div></main>
- if(!user)return <main className="shell page"><div className="empty"><b>🔒</b><h1>Área do usuário</h1><Link className="btn primary" to="/entrar">Entrar</Link></div></main>
+ if(!user)return <main className="shell page"><div className="empty"><h1>Área do usuário</h1><Link className="btn primary" to="/entrar">Entrar</Link></div></main>
  return <main className="dash"><div className="shell">
-   <section className="dashHero"><div><span className="eyebrow light">MINHA CONTA</span><h1>Olá, {user.name?.split(' ')[0]} 👋</h1><p>Acompanhe suas ajudas e organize suas campanhas.</p></div><Link className="btn white" to="/criar">+ Nova campanha</Link></section>
+   <section className="dashHero"><div><span className="eyebrow light">Minha conta</span><h1>Olá, {user.name?.split(' ')[0]}</h1><p>Acompanhe suas ajudas e organize suas campanhas.</p></div><Link className="btn white" to="/criar">Nova campanha</Link></section>
    {error&&<div className="error">{error}</div>}
-   <div className="tabs"><button className={tab==='parts'?'active':''} onClick={()=>setTab('parts')}>Minhas participações <b>{parts.length}</b></button><button className={tab==='owned'?'active':''} onClick={()=>setTab('owned')}>Minhas campanhas <b>{owned.length}</b></button></div>
+   <div className="tabs"><button className={tab==='parts'?'active':''} onClick={()=>setTab('parts')}>Participações <b>{parts.length}</b></button><button className={tab==='owned'?'active':''} onClick={()=>setTab('owned')}>Campanhas <b>{owned.length}</b></button></div>
    {tab==='owned' && <><MercadoPagoConnect user={user} /><PaymentReview /></>}
    {tab==='parts' && contact && !contact.configured && <section className="guestLinkCard">
      <div>
-       <span className="eyebrow">PARTICIPAÇÕES SEM LOGIN</span>
+       <span className="eyebrow">Participações sem login</span>
        <h2>Reúna todas as suas participações</h2>
        <p>Em contas antigas, o celular não era informado no cadastro. Informe uma vez o seu celular com DDD para identificar automaticamente reservas feitas sem login, quando e-mail, celular e nome forem compatíveis.</p>
        {contact.emailVerified ? <form onSubmit={saveContactPhone} className="guestLinkForm">
@@ -84,17 +84,17 @@ export default function Dashboard(){
    </section>}
    {tab==='parts' && contactNotice && <p className="guestLinkNotice" role="status">{contactNotice}</p>}
    {tab==='parts'
-     ?<section className="list">{parts.map(p=><article className="participation" key={p.id}><span>♥</span><div><small>{p.identifiedFromGuest?'PARTICIPAÇÃO IDENTIFICADA SEM LOGIN':'AJUDA REGISTRADA'}</small><h3>{p.campaign?.title||'Campanha'}</h3><p>Números: <b>{p.numbers.map(n=>String(n).padStart(3,'0')).join(', ')}</b></p></div><aside><i>{statusLabel[p.status]||p.status}</i><b>{money(p.amount)}</b>{p.campaign&&<Link to={`/campanha/${p.campaign.slug}`}>Abrir campanha →</Link>}</aside></article>)}{!parts.length&&<Empty text="Você ainda não participou de nenhuma campanha." link="/explorar" action="Explorar campanhas"/>}</section>
+     ?<section className="list">{parts.map(p=><article className="participation" key={p.id}><span aria-hidden="true">{p.numbers.length}</span><div><small>{p.identifiedFromGuest?'Participação feita sem login':'Participação registrada'}</small><h3>{p.campaign?.title||'Campanha'}</h3><p>Números: <b>{p.numbers.map(n=>String(n).padStart(3,'0')).join(', ')}</b></p></div><aside><i>{statusLabel[p.status]||p.status}</i><b>{money(p.amount)}</b>{p.campaign&&<Link to={`/campanha/${p.campaign.slug}`}>Abrir campanha</Link>}</aside></article>)}{!parts.length&&<Empty text="Você ainda não participou de nenhuma campanha." link="/explorar" action="Explorar campanhas"/>}</section>
      :<section className="grid dashGrid">{owned.map(c=><div className={'ownedCard '+(c.status==='archived'?'ownedArchived':'')} key={c.id}>
-      {c.status==='archived'&&<div className="archivedTag">📁 Arquivada — somente consulta</div>}
+      {c.status==='archived'&&<div className="archivedTag">Arquivada: somente consulta</div>}
       <CampaignCard campaign={c}/>
       <div className="ownedActions">
         {c.status==='archived'
           ? <Link className="btn ghost" to={'/campanha/'+c.slug}>Consultar histórico</Link>
-          : <><Link className="btn primary" to={'/campanha/'+c.slug+'/editar'}>✎ Editar / gerenciar</Link>
+          : <><Link className="btn primary" to={'/campanha/'+c.slug+'/editar'}>Editar e gerenciar</Link>
               <Link className="btn ghost" to={'/campanha/'+c.slug}>Visualizar</Link></>}
       </div>
     </div>)}{!owned.length&&<Empty text="Você ainda não criou uma campanha." link="/criar" action="Criar minha primeira ajuda"/>}</section>}
  </div></main>
 }
-function Empty({text,link,action}){return <div className="empty span"><b>♥</b><h2>{text}</h2><Link className="btn primary" to={link}>{action}</Link></div>}
+function Empty({text,link,action}){return <div className="empty span"><h2>{text}</h2><Link className="btn primary" to={link}>{action}</Link></div>}
