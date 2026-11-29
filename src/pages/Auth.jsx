@@ -68,17 +68,18 @@ export default function Auth() {
 
   return <main className="auth">
     <section className="authSide">
+      <Logo light/>
       <div>
-        <span>♥</span>
-        <h1>Ajude causas.<br/>Acompanhe números.<br/>Crie campanhas.</h1>
-        <p>O Ajude e Ganhe reúne tudo em uma experiência simples e organizada.</p>
+        <h1>Suas participações e campanhas em um só lugar.</h1>
+        <p>Acompanhe os números que você reservou, envie comprovantes e organize as campanhas que você criou.</p>
       </div>
+      <ol className="authTicket" aria-hidden="true">{Array.from({length:30},(_,i)=><li key={i} className={[2,5,6,11,14,19,20,23,27].includes(i)?'taken':i===16?'pick':''}>{String(i+1).padStart(2,'0')}</li>)}</ol>
     </section>
     <section className="authForm">
       <div className="authBox">
         <Logo/>
         <span className="eyebrow">
-          {mode === 'login' ? 'BEM-VINDO DE VOLTA' : mode === 'register' ? 'CRIE SUA CONTA' : 'REDEFINIÇÃO DE SENHA'}
+          {mode === 'login' ? 'Bem-vindo de volta' : mode === 'register' ? 'Crie sua conta' : 'Redefinição de senha'}
         </span>
         <h2>{title}</h2>
         <p>{mode === 'forgot'
@@ -128,7 +129,7 @@ export default function Auth() {
         </form>
         <p className="switch">
           {mode === 'forgot'
-            ? <button type="button" onClick={() => changeMode('login')}>← Voltar para o login</button>
+            ? <button type="button" onClick={() => changeMode('login')}>Voltar para o login</button>
             : <>
                 {mode === 'login' ? 'Ainda não tem conta?' : 'Já tem conta?'}{' '}
                 <button type="button" onClick={() => changeMode(mode === 'login' ? 'register' : 'login')}>
@@ -136,8 +137,8 @@ export default function Auth() {
                 </button>
               </>}
         </p>
-        <small className="prototype">Conta protegida pelo Supabase Auth. Nunca informe sua senha ou código de recuperação a outras pessoas.</small>
-        <Link className="back" to="/">← Voltar ao início</Link>
+        <small className="prototype">Nunca informe sua senha ou código de recuperação a outras pessoas.</small>
+        <Link className="back" to="/">Voltar ao início</Link>
       </div>
     </section>
   </main>

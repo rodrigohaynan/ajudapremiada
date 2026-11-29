@@ -5,7 +5,9 @@ import { money } from '../components/CampaignCard'
 import { useAuth } from '../context/AuthContext'
 import ManualProofForm from '../components/ManualProofForm'
 import StatusShare from '../components/StatusShare'
+import { campaignUrl } from '../config'
 
+const MAX_NUMBERS_PER_RESERVATION = 100
 const dateBR = value => value ? new Intl.DateTimeFormat('pt-BR').format(new Date(`${value}T12:00:00`)) : 'Conforme regra'
 
 export default function Campaign() {
@@ -33,7 +35,7 @@ export default function Campaign() {
   useEffect(() => {
     dataService.getCampaign(slug).then(item => {
       setC(item)
-      if (item) dataService.listReservedNumbers(item.id).then(setReserved)
+      if (item) return dataService.listReservedNumbers(item.id).then(setReserved)
     }).catch(err=>setError(err.message||'Não foi possível carregar a campanha.'))
   }, [slug])
 
@@ -56,17 +58,23 @@ export default function Campaign() {
   }, [c])
 
   const total = useMemo(() => selected.length * (c?.price || 0), [selected, c])
+  const reservedSet = useMemo(() => new Set(reserved), [reserved])
+  const selectedSet = useMemo(() => new Set(selected), [selected])
 
   if (!c) return <main className="shell page"><div className="empty"><b>{error?'!':'…'}</b><h2>{error||'Carregando campanha'}</h2></div></main>
 
   const toggle = number => {
-    if (reserved.includes(number)) return
+    if (reservedSet.has(number)) return
+    if (!selectedSet.has(number) && selected.length >= MAX_NUMBERS_PER_RESERVATION) {
+      setError(`Selecione no máximo ${MAX_NUMBERS_PER_RESERVATION} números por reserva.`)
+      return
+    }
+    setError('')
     setSelected(current => current.includes(number) ? current.filter(x => x !== number) : [...current, number])
   }
 
   const shareCampaign = async () => {
-    const url = window.location.origin + '/campanha/' + encodeURIComponent(c.slug) +
-      '?v=' + encodeURIComponent(c.updatedAt || c.createdAt || '')
+    const url = campaignUrl(c.slug) + '?v=' + encodeURIComponent(c.updatedAt || c.createdAt || '')
     const shareData = { title: c.title, text: c.cause || c.description, url }
     setShareStatus('')
     try {
@@ -107,42 +115,43 @@ export default function Campaign() {
   }
 
   return <main className="shell detailPage">
-    <Link className="back" to="/explorar">← Voltar para campanhas</Link>
+    <Link className="back" to="/explorar">Voltar para campanhas</Link>
     <div className="detailGrid">
       <section>
         <div className={`detailCover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0f766e' }}>
           {c.coverImage ? <img src={c.coverImage} alt={`Imagem principal de ${c.title}`} /> : (c.emoji || '🎁')}
-          <div className="badges"><i>{c.category}</i>{c.verified && <i>✓ Verificada</i>}</div>
+          <div className="badges"><i>{c.category}</i>{c.verified && <i className="ok">Verificada</i>}</div>
         </div>
-        <div className="detailTitle"><small>📍 {c.city}/{c.state} • por {c.organizer}</small><h1>{c.title}</h1>{c.status==='archived'&&<div className="archivedNotice">📁 Campanha arquivada — não aceita novas participações. Registros anteriores preservados.</div>}<p>{c.description}</p>
+        <div className="detailTitle"><small>{c.city}/{c.state}, por {c.organizer}</small><h1>{c.title}</h1>{c.status==='archived'&&<div className="archivedNotice">Campanha arquivada: não aceita novas participações. Os registros anteriores estão preservados.</div>}<p>{c.description}</p>
           <div className="shareActions">
-            <button className="btn primary" type="button" onClick={shareCampaign}>↗ Compartilhar campanha</button>
-            {user?.id === c.ownerId && <Link className="btn ghost" to={'/campanha/' + c.slug + '/editar'}>✎ Editar campanha</Link>}
+            {c.status !== 'archived' && <button className="btn primary jumpToNumbers" type="button" onClick={() => document.getElementById('numeros')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Escolher números</button>}
+            <button className="btn primary shareBtn" type="button" onClick={shareCampaign}>Compartilhar campanha</button>
+            {user?.id && user.id === c.ownerId && <Link className="btn ghost" to={'/campanha/' + c.slug + '/editar'}>Editar campanha</Link>}
           </div>
           {shareStatus && <p role="status">{shareStatus}</p>}
         </div>
-        {c.status !== 'archived' && <StatusShare campaign={c}/>}
         <div className="infoCards"><article><small>Valor por número</small><b>{money(c.price)}</b></article><article><small>Quantidade</small><b>{c.quantity}</b></article><article><small>Sorteio</small><b>{c.drawType === 'date' ? dateBR(c.drawDate) : 'Ao preencher'}</b></article></div>
-        <article className="box"><h2>🎁 {c.prizes?.length > 1 ? 'Prêmios' : 'Prêmio'}</h2><ul>{c.prizes?.map((prize, i) => <li key={`${prize}-${i}`}><b>{i + 1}º</b> {prize}</li>)}</ul></article>
-        <article className="box"><h2>♥ Sobre a causa</h2><p><b>{c.cause}</b></p><p>{c.customText}</p></article>
-        <article className="box"><h2>📋 Regra do sorteio</h2><p>{c.drawRule}</p></article>
+        <article className="box"><h2>{c.prizes?.length > 1 ? 'Prêmios' : 'Prêmio'}</h2><ul>{c.prizes?.map((prize, i) => <li key={`${prize}-${i}`}><b>{i + 1}º</b> {prize}</li>)}</ul></article>
+        <article className="box"><h2>Sobre a causa</h2><p><b>{c.cause}</b></p><p>{c.customText}</p></article>
+        <article className="box"><h2>Regra do sorteio</h2><p>{c.drawRule}</p></article>
+        {c.status !== 'archived' && <StatusShare campaign={c}/>}
       </section>
 
       <aside>
         {c.status==='archived' ?
           <div className="buybox archivedBuybox">
-            <span className="eyebrow">CAMPANHA ARQUIVADA</span>
+            <span className="eyebrow">Campanha arquivada</span>
             <h2>Novas participações encerradas</h2>
             <p>O link permanece disponível para consultar a campanha e acompanhar reservas anteriores.</p>
             {recoverError&&<div className="error" role="alert">{recoverError}</div>}
             {payment&&<ManualProofForm reservation={payment} user={user}
               onChange={setPayment} onReset={()=>setPayment(null)} />}
           </div>
-        : <div className="buybox">
-          <span className="eyebrow">ESCOLHA SEUS NÚMEROS</span>
+        : <div className="buybox" id="numeros">
+          <span className="eyebrow">Escolha seus números</span>
           <h2>{selected.length ? `${selected.length} selecionado(s)` : 'Toque nos números disponíveis'}</h2>
-          <div className="numberGrid">{Array.from({ length: c.quantity }, (_, i) => i + 1).map(number => <button key={number} disabled={reserved.includes(number)} onClick={() => toggle(number)} className={selected.includes(number) ? 'sel' : ''}>{String(number).padStart(3, '0')}</button>)}</div>
-          <div className="legend"><span>□ Disponível</span><span>■ Selecionado</span><span>▨ Reservado</span></div>
+          <div className="numberGrid">{Array.from({ length: c.quantity }, (_, i) => i + 1).map(number => <button key={number} type="button" disabled={reservedSet.has(number)} aria-pressed={selectedSet.has(number)} onClick={() => toggle(number)} className={selectedSet.has(number) ? 'sel' : ''}>{String(number).padStart(3, '0')}</button>)}</div>
+          <div className="legend" aria-hidden="true"><span className="lg free">Livre</span><span className="lg sel">Seu número</span><span className="lg taken">Reservado</span></div>
           <div className="total"><span>Total</span><b>{money(total)}</b></div>
           {recoverError&&<div className="error">{recoverError}</div>}
           {payment ? <ManualProofForm reservation={payment} user={user}

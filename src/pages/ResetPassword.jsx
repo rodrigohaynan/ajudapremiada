@@ -85,16 +85,17 @@ export default function ResetPassword() {
 
   return <main className="auth">
     <section className="authSide">
+      <Logo light/>
       <div>
-        <span>♥</span>
-        <h1>Uma nova senha.<br/>A mesma vontade<br/>de ajudar.</h1>
+        <h1>Uma nova senha, a mesma vontade de ajudar.</h1>
         <p>Proteja sua conta e continue participando do Ajude e Ganhe.</p>
       </div>
+      <ol className="authTicket" aria-hidden="true">{Array.from({length:30},(_,i)=><li key={i} className={[1,4,9,12,13,18,22,25].includes(i)?'taken':i===16?'pick':''}>{String(i+1).padStart(2,'0')}</li>)}</ol>
     </section>
     <section className="authForm">
       <div className="authBox">
         <Logo/>
-        <span className="eyebrow">SEGURANÇA DA CONTA</span>
+        <span className="eyebrow">Segurança da conta</span>
         <h2>{completed ? 'Senha alterada com sucesso!' : 'Definir nova senha'}</h2>
 
         {completed ? <>
@@ -125,8 +126,8 @@ export default function ResetPassword() {
           <Link className="btn primary wide" to="/entrar?mode=forgot">Solicitar outro link</Link>
         </>}
         <p className="switch"><Link to="/entrar">Voltar ao login</Link></p>
-        <small className="prototype">A alteração é processada pelo Supabase Auth. Nunca compartilhe links ou códigos de recuperação.</small>
-        <Link className="back" to="/">← Voltar ao início</Link>
+        <small className="prototype">Nunca compartilhe links ou códigos de recuperação.</small>
+        <Link className="back" to="/">Voltar ao início</Link>
       </div>
     </section>
   </main>
