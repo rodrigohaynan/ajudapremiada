@@ -308,6 +308,22 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .registerInvite .btn{margin:10px 0}
 .registerInvite small{display:block;font-size:13px;line-height:1.5;color:var(--tinta-3)}
 
+/* Pix com valor preenchido */
+.pixPay{margin-top:16px;padding:18px;border-radius:var(--r);background:var(--papel);border:1.5px solid var(--tinta);display:flex;flex-direction:column;gap:12px}
+.pixPayHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px dashed var(--tinta)}
+.pixPayHead b{font:800 20px var(--serif)}
+.pixAmount{flex:none;white-space:nowrap;overflow-wrap:normal;font:800 24px var(--serif);color:var(--tinta);background:var(--bilhete);padding:2px 10px;border-radius:4px;font-variant-numeric:tabular-nums}
+.pixLead{font-size:15px;line-height:1.55;color:var(--tinta-2)!important;margin:0!important}
+.pixSteps{margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:var(--tinta-2)}
+.pixSteps li+li{margin-top:4px}
+.pixQrBox summary{cursor:pointer;font-weight:700;color:var(--mata);font-size:15px;padding:6px 0}
+.pixQr{display:block;width:min(240px,100%);margin:10px auto 2px;border:1px solid var(--linha);border-radius:8px}
+.pixManual{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:var(--r-sm);background:var(--nevoa);font-size:14px;color:var(--tinta-2)}
+.pixManual>strong{font:700 16px/1.4 var(--serif);color:var(--tinta);word-break:break-all}
+.pixManual .linkbtn{align-self:flex-start;color:var(--mata);text-decoration:underline;text-underline-offset:3px;padding:6px 0;font-size:14px}
+.keyHint{font-weight:500;font-size:14px;color:var(--mata)}
+.keyHint.bad{color:var(--carimbo)}
+
 /* arte para Status */
 .statusShare{margin:28px 0 8px;padding:24px;border-radius:var(--r-lg);background:var(--nevoa)}
 .statusShare h3{font-size:22px;color:var(--tinta);margin-bottom:8px}
@@ -579,6 +595,8 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
   .tabs button{flex:1;justify-content:center}
   .coverHelp{flex-direction:column}
   .howNote{padding:22px 20px}
+  .pixPay{padding:14px}
+  .reservationConfirmed{padding:16px}
 }
 
 @media (prefers-reduced-motion:reduce){

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dataService } from '../services/dataService'
 import { money } from './CampaignCard'
+import PixPayment from './PixPayment'
 
-export default function ManualProofForm({reservation,user,onChange,onReset}){
+export default function ManualProofForm({reservation,user,city,onChange,onReset}){
   const [file,setFile]=useState(null)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -34,33 +35,6 @@ export default function ManualProofForm({reservation,user,onChange,onReset}){
     }catch(e){setError(e.message||'Não foi possível consultar a reserva.')}
     finally{setBusy(false)}
   }
-  const [pixCopied,setPixCopied]=useState(false)
-  const copyPix=async()=>{
-    const key=reservation.payment?.pixKey
-    if(!key)return
-    setPixCopied(false)
-    try{
-      if(navigator.clipboard?.writeText){
-        await navigator.clipboard.writeText(key)
-      }else{
-        const field=document.createElement('textarea')
-        field.value=key
-        field.setAttribute('readonly','')
-        field.style.position='fixed'
-        field.style.opacity='0'
-        document.body.appendChild(field)
-        field.select()
-        const success=document.execCommand('copy')
-        document.body.removeChild(field)
-        if(!success)throw new Error('Clipboard unavailable')
-      }
-      setPixCopied(true)
-      setNote('Chave Pix copiada! Abra o aplicativo do seu banco e cole a chave para realizar o pagamento.')
-      setError('')
-    }catch{
-      setError('Não foi possível copiar automaticamente. Toque e segure a chave Pix para copiá-la.')
-    }
-  }
   const copy=async()=>{
     const url=window.location.origin+window.location.pathname+
       '#reserva='+encodeURIComponent(reservation.id)+'&token='+encodeURIComponent(reservation.accessToken)
@@ -70,7 +44,7 @@ export default function ManualProofForm({reservation,user,onChange,onReset}){
     }catch{setNote('Copie o endereço completo do navegador para recuperar sua reserva.')}
   }
   return <div className="reservationConfirmed" role="status">
-    <h3>{confirmed?'✓ Pagamento confirmado':inReview?'📋 Comprovante em análise':expired?'Reserva encerrada':'✓ Números reservados'}</h3>
+    <h3>{confirmed?'Pagamento confirmado':inReview?'Comprovante em análise':expired?'Reserva encerrada':'Números reservados'}</h3>
     <p>Números: <strong>{(reservation.numbers||[]).map(n=>String(n).padStart(3,'0')).join(', ')}</strong></p>
     <p>Total: <strong>{money(reservation.amount)}</strong></p>
     {confirmed
@@ -79,19 +53,10 @@ export default function ManualProofForm({reservation,user,onChange,onReset}){
         ? <p className="paymentDisclaimer">O prazo desta reserva terminou. Os números podem ficar disponíveis para outros interessados. Se realizou um Pix, procure o organizador com o comprovante.</p>
         : inReview
           ? <p className="success">Seu comprovante foi recebido. Reserva preservada para conferência até <strong>{formatDate(reservation.expiresAt)}</strong>, por no máximo 3 dias. O pagamento ainda não foi confirmado.</p>
-          : <p>Reserva manual válida por <strong>30 minutos</strong>, até <strong>{formatDate(reservation.expiresAt)}</strong>. Envie seu comprovante antes deste prazo.</p>
+          : <p>Seus números ficam guardados por <strong>30 minutos</strong>, até <strong>{formatDate(reservation.expiresAt)}</strong>. Pague e envie o comprovante antes desse prazo.</p>
     }
-    {showPix&&<div className="pix">
-      <b>Dados do Pix manual</b>
-      <div className="pixKeyRow">
-        <span>Chave: <strong>{reservation.payment.pixKey}</strong></span>
-        <button type="button" className="btn primary pixCopyButton" onClick={copyPix}>
-          {pixCopied ? '✓ Chave copiada!' : '📋 Copiar chave Pix'}
-        </button>
-      </div>
-      <span>Titular: <strong>{reservation.payment.pixHolder}</strong></span>
-      <small>O Pix não é confirmado automaticamente. Guarde o comprovante e envie-o abaixo.</small>
-    </div>}
+    {showPix&&<PixPayment pixKey={reservation.payment.pixKey} pixHolder={reservation.payment.pixHolder}
+      city={city} amount={reservation.amount} reference={reservation.id} />}
     {pending&&<form className="manualProofUpload" onSubmit={submit}>
       <label>Enviar comprovante de pagamento
         <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required

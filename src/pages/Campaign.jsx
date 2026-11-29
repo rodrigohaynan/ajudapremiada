@@ -144,7 +144,7 @@ export default function Campaign() {
             <h2>Novas participações encerradas</h2>
             <p>O link permanece disponível para consultar a campanha e acompanhar reservas anteriores.</p>
             {recoverError&&<div className="error" role="alert">{recoverError}</div>}
-            {payment&&<ManualProofForm reservation={payment} user={user}
+            {payment&&<ManualProofForm reservation={payment} user={user} city={c.city}
               onChange={setPayment} onReset={()=>setPayment(null)} />}
           </div>
         : <div className="buybox" id="numeros">
@@ -154,7 +154,7 @@ export default function Campaign() {
           <div className="legend" aria-hidden="true"><span className="lg free">Livre</span><span className="lg sel">Seu número</span><span className="lg taken">Reservado</span></div>
           <div className="total"><span>Total</span><b>{money(total)}</b></div>
           {recoverError&&<div className="error">{recoverError}</div>}
-          {payment ? <ManualProofForm reservation={payment} user={user}
+          {payment ? <ManualProofForm reservation={payment} user={user} city={c.city}
             onChange={setPayment}
             onReset={()=>{
               setPayment(null);setRecoverError('')
@@ -193,8 +193,8 @@ export default function Campaign() {
                 {busy?'Reservando…':'Reservar por 30 minutos sem cadastro'}
               </button>
             </form>
-            <div className="pix"><small>Após reservar, você poderá enviar o comprovante de Pix.</small>
-              <span>Comprovantes enviados em até 30 minutos preservam os números por até 3 dias para conferência.</span>
+            <div className="pix"><small>Ao reservar, aparece o Pix com o valor já preenchido, pago direto ao organizador.</small>
+              <span>Envie o comprovante em até 30 minutos e seus números ficam guardados por até 3 dias enquanto o organizador confere.</span>
             </div>
           </>}
         </div>}
