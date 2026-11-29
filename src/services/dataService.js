@@ -45,7 +45,8 @@ const localService={
  async setParticipationContactPhone(){return {ok:true}},
  async listParticipations(userId){return read(K.parts,[]).filter(p=>p.userId===userId)},
  async listOwnedCampaigns(userId){return (await this.listCampaigns()).filter(c=>c.ownerId===userId)},
- async listReservedNumbers(campaignId){return read(K.parts,[]).filter(p=>p.campaignId===campaignId).flatMap(p=>p.numbers)}
+ async listReservedNumbers(campaignId){return read(K.parts,[]).filter(p=>p.campaignId===campaignId).flatMap(p=>p.numbers)},
+ async listNumberStatuses(campaignId){return (await this.listReservedNumbers(campaignId)).map(number=>({number,status:'paid'}))}
 }
 
 const slugify = value => (value||'campanha')

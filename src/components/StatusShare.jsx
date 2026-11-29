@@ -5,126 +5,205 @@ import { money } from './CampaignCard'
 import { campaignUrl, PUBLIC_SITE_HOST } from '../config'
 
 const W=1080,H=1920
-const brand='#0f766e'
-const string=(value)=>String(value||'')
-const round=(ctx,x,y,w,h,r,fill)=>{
-  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()
+// Mesma identidade do site: cartela de rifa e canhoto do bilhete.
+const C={
+  mata:'#0b6b4f',escuro:'#06402f',tinta:'#13261f',tinta2:'#4a5f57',tinta3:'#6b7d76',
+  bilhete:'#ffd447',bilheteClaro:'#fff6d1',carimbo:'#c2412d',nevoa:'#eef4f0',
+  linha:'#d5e0da',linhaForte:'#b9cbc2',papel:'#ffffff',claro:'#c4ded2'
 }
-const drawText=(ctx,text,x,y,maxWidth,font,color)=>{
-  ctx.font=font;ctx.fillStyle=color;ctx.fillText(string(text),x,y,maxWidth)
+const SERIF="Bitter, Georgia, 'Times New Roman', serif"
+const SANS="'DM Sans', system-ui, Arial, sans-serif"
+const string=value=>String(value||'')
+const round=(ctx,x,y,w,h,r,fill,stroke,lineWidth=3)=>{
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r)
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
 }
+const drawText=(ctx,text,x,y,maxWidth,font,color,align='left')=>{
+  ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(string(text),x,y,maxWidth);ctx.textAlign='left'
+}
+// Quebra o texto em até maxLines linhas (com reticências na última) e devolve quantas usou.
 const wrapText=(ctx,text,x,y,maxWidth,lineHeight,maxLines,font,color)=>{
-  const words=string(text).split(/\s+/)
-  ctx.font=font;ctx.fillStyle=color;let line='',lines=0
-  for(let i=0;i<words.length;i++){
-    const test=line?(line+' '+words[i]):words[i]
-    if(ctx.measureText(test).width>maxWidth&&line){
-      ctx.fillText(line,x,y+lines*lineHeight)
-      lines++;line=words[i]
-      if(lines>=maxLines-1)break
-    }else line=test
+  ctx.font=font;ctx.fillStyle=color
+  const words=string(text).split(/\s+/).filter(Boolean),lines=[]
+  let line=''
+  for(const word of words){
+    const test=line?line+' '+word:word
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test
   }
-  if(line&&lines<maxLines)ctx.fillText(line,x,y+lines*lineHeight,maxWidth)
+  if(line)lines.push(line)
+  const shown=lines.slice(0,maxLines)
+  if(lines.length>maxLines){
+    let last=shown[maxLines-1]
+    while(last&&ctx.measureText(last+'…').width>maxWidth)last=last.slice(0,-1)
+    shown[maxLines-1]=last.trimEnd()+'…'
+  }
+  shown.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))
+  return Math.max(1,shown.length)
 }
-async function drawCover(ctx,url){
-  if(!url)return
-  const img=new Image()
-  img.crossOrigin='anonymous'
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url})
-  const ratio=Math.min(920/img.naturalWidth,440/img.naturalHeight)
-  const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio
-  ctx.drawImage(img,80+(920-iw)/2,365+(440-ih)/2,iw,ih)
+async function loadFonts(){
+  if(!document.fonts?.load)return
+  try{
+    await Promise.all([
+      document.fonts.load('800 56px Bitter'),document.fonts.load('600 24px Bitter'),
+      document.fonts.load('400 26px "DM Sans"'),document.fonts.load('700 26px "DM Sans"')
+    ])
+  }catch{}
+}
+const loadImage=url=>new Promise((resolve,reject)=>{
+  const img=new Image();img.crossOrigin='anonymous'
+  img.onload=()=>resolve(img);img.onerror=reject;img.src=url
+})
+// Foto inteira (contain) sobre um fundo desfocado da própria foto, como no site.
+async function drawCover(ctx,url,x,y,w,h,fallback){
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+  ctx.fillStyle=C.nevoa;ctx.fillRect(x,y,w,h)
+  try{
+    if(!url)throw new Error('sem capa')
+    const img=await loadImage(url)
+    const iw=img.naturalWidth,ih=img.naturalHeight
+    const cover=Math.max(w/iw,h/ih)*1.15
+    if('filter' in ctx)ctx.filter='blur(28px) saturate(1.15)'
+    ctx.drawImage(img,x+(w-iw*cover)/2,y+(h-ih*cover)/2,iw*cover,ih*cover)
+    ctx.filter='none'
+    if(!('filter' in ctx)){ctx.fillStyle='rgba(238,244,240,.55)';ctx.fillRect(x,y,w,h)}
+    const fit=Math.min(w/iw,h/ih)
+    ctx.drawImage(img,x+(w-iw*fit)/2,y+(h-ih*fit)/2,iw*fit,ih*fit)
+  }catch{
+    ctx.fillStyle=C.mata;ctx.fillRect(x,y,w,h)
+    drawText(ctx,fallback||'♥',x+w/2,y+h/2+50,w,'400 140px '+SANS,'#ffffff','center')
+  }
+  ctx.restore()
 }
 function drawQr(ctx,url,x,y,size){
   const qr=qrFactory(0,'M');qr.addData(url);qr.make()
-  const cells=qr.getModuleCount(),moduleSize=size/(cells+8)
-  round(ctx,x,y,size,size,16,'#fff')
-  ctx.fillStyle='#172b28'
+  const cells=qr.getModuleCount(),moduleSize=size/(cells+6)
+  round(ctx,x,y,size,size,18,C.papel)
+  ctx.fillStyle=C.tinta
   for(let row=0;row<cells;row++)for(let col=0;col<cells;col++){
-    if(qr.isDark(row,col))ctx.fillRect(x+(col+4)*moduleSize,y+(row+4)*moduleSize,moduleSize+.18,moduleSize+.18)
+    if(qr.isDark(row,col))ctx.fillRect(x+(col+3)*moduleSize,y+(row+3)*moduleSize,moduleSize+.2,moduleSize+.2)
   }
 }
-function drawGrid(ctx,statuses,quantity){
+// Marca de "carimbo" igual à da cartela do site.
+function stamp(ctx,cx,cy,rx,ry){
+  ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=C.carimbo;ctx.lineWidth=3.5
+  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,-12*Math.PI/180,0,Math.PI*2);ctx.stroke();ctx.restore()
+}
+function drawGrid(ctx,statuses,quantity,x,y,w,maxH){
   // Esta arte pública NÃO diferencia pagamento confirmado de reserva.
-  const unavailable=statuses.filter(state=>state==='unavailable').length
-  const available=quantity-unavailable
-  round(ctx,50,950,980,568,28,'#ffffff')
-  drawText(ctx,'STATUS DOS NÚMEROS',86,1007,870,'800 32px Arial',brand)
-  round(ctx,87,1029,32,27,7,'#eff5f3')
-  drawText(ctx,'Disponível (livre)',129,1051,360,'600 23px Arial','#244a43')
-  round(ctx,558,1029,32,27,7,'#f5c6c6')
-  drawText(ctx,'Indisponível',602,1051,340,'600 23px Arial','#6e3232')
-
   if(quantity<=160){
-    const cols=10,rows=Math.ceil(quantity/cols)
-    const gapX=8,gapY=7,cellW=86
-    const cellH=Math.min(37,(390-(rows-1)*gapY)/rows)
-    const fontSize=Math.max(13,Math.min(19,cellH*.64))
-    const top=1088
-    const previousAlign=ctx.textAlign
-    ctx.textAlign='center'
+    const cols=10,rows=Math.ceil(quantity/cols),gap=8
+    const cellW=(w-(cols-1)*gap)/cols
+    const cellH=Math.min(48,(maxH-(rows-1)*gap)/rows)
+    const size=Math.round(Math.max(15,Math.min(22,cellH*.5)))
     for(let i=0;i<quantity;i++){
-      const col=i%cols,row=Math.floor(i/cols)
-      const x=72+col*(cellW+gapX),y=top+row*(cellH+gapY)
-      const unavailableNumber=statuses[i]==='unavailable'
-      round(ctx,x,y,cellW,cellH,Math.min(8,cellH/3),unavailableNumber?'#f5c6c6':'#eff5f3')
-      drawText(ctx,String(i+1).padStart(3,'0'),x+cellW/2,y+cellH*.71,cellW-8,
-        '700 '+fontSize+'px Arial',unavailableNumber?'#6b3030':'#183b35')
+      const cx=x+(i%cols)*(cellW+gap),cy=y+Math.floor(i/cols)*(cellH+gap)
+      const taken=statuses[i]==='unavailable'
+      round(ctx,cx,cy,cellW,cellH,6,taken?C.nevoa:C.papel,taken?C.linha:C.linhaForte,2)
+      drawText(ctx,String(i+1).padStart(quantity>99?3:2,'0'),cx+cellW/2,cy+cellH/2+size*.36,cellW-6,
+        '600 '+size+'px '+SERIF,taken?'#a9b8b1':C.tinta,'center')
+      if(taken)stamp(ctx,cx+cellW/2,cy+cellH/2,Math.min(cellW,cellH*1.6)/2-5,cellH/2-5)
     }
-    ctx.textAlign=previousAlign
-  }else{
-    drawText(ctx,'Consulte a grade completa e atualizada na campanha.',86,1105,880,'600 25px Arial','#425d55')
-    const groups=[
-      ['DISPONÍVEIS',statuses.map((state,i)=>state==='available'?i+1:null).filter(Boolean),'#e9f4f0'],
-      ['INDISPONÍVEIS',statuses.map((state,i)=>state==='unavailable'?i+1:null).filter(Boolean),'#fbe6e6']
-    ]
-    for(let i=0;i<groups.length;i++){
-      const [name,numbers,background]=groups[i],y=1141+i*160
-      round(ctx,75,y,930,139,15,background)
-      drawText(ctx,name+' ('+numbers.length+')',95,y+40,840,'800 26px Arial',brand)
-      const preview=numbers.length?
-        numbers.slice(0,16).map(n=>String(n).padStart(3,'0')).join(' · ')+(numbers.length>16?' · ...':''):
-        'Nenhum'
-      drawText(ctx,preview,95,y+92,852,'600 24px Arial','#213731')
-    }
+    return rows*cellH+(rows-1)*gap
   }
-  return {available,unavailable}
+  // Muitos números: resumo no lugar da grade.
+  const free=statuses.map((st,i)=>st==='available'?i+1:null).filter(Boolean)
+  drawText(ctx,'São '+quantity+' números nesta campanha.',x,y+40,w,'700 34px '+SERIF,C.tinta)
+  drawText(ctx,'Alguns números livres:',x,y+96,w,'400 28px '+SANS,C.tinta2)
+  const preview=free.slice(0,24)
+  preview.forEach((n,i)=>{
+    const cx=x+(i%6)*(w/6),cy=y+130+Math.floor(i/6)*66
+    round(ctx,cx,cy,w/6-10,54,6,C.papel,C.linhaForte,2)
+    drawText(ctx,String(n).padStart(String(quantity).length,'0'),cx+(w/6-10)/2,cy+37,w/6-16,'600 24px '+SERIF,C.tinta,'center')
+  })
+  drawText(ctx,'Veja a grade completa no site.',x,y+130+Math.ceil(preview.length/6)*66+40,w,'400 26px '+SANS,C.tinta2)
+  return Math.min(maxH,130+Math.ceil(preview.length/6)*66+60)
 }
+const dateBR=value=>value?new Intl.DateTimeFormat('pt-BR').format(new Date(value+'T12:00:00')):''
 async function makeImage(campaign,statusRows){
   const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.')
+  await loadFonts()
   const url=campaignUrl(campaign.slug)
   const now=Date.now()
+  const quantity=Number(campaign.quantity)||0
   const lookup=new Map(statusRows.map(x=>[Number(x.number),x]))
-  const statuses=Array.from({length:campaign.quantity},(_,i)=>{
+  const statuses=Array.from({length:quantity},(_,i)=>{
     const row=lookup.get(i+1)
     return row?.status==='paid'||(row?.status==='reserved'&&Date.parse(row.reserved_until)>now)
       ? 'unavailable' : 'available'
   })
-  ctx.fillStyle='#f5fbf9';ctx.fillRect(0,0,W,H)
-  round(ctx,0,0,W,330,0,brand)
-  round(ctx,56,54,88,88,24,'#ffffff')
-  drawText(ctx,'♥',80,116,65,'800 58px Arial',brand)
-  drawText(ctx,'AJUDE E GANHE',175,105,840,'800 47px Arial','#ffffff')
-  drawText(ctx,'Compartilhe a solidariedade',175,150,830,'500 30px Arial','#dbf6ee')
-  wrapText(ctx,campaign.title,59,241,960,58,2,'800 50px Arial','#ffffff')
-  round(ctx,50,343,980,480,25,'#ffffff')
-  try{await drawCover(ctx,campaign.coverImage)}catch{drawText(ctx,'♥',430,615,200,'800 130px Arial',brand)}
-  round(ctx,50,840,980,98,21,'#e4f4ef')
-  drawText(ctx,money(campaign.price)+' / NÚMERO',85,907,900,'800 43px Arial',brand)
-  const totals=drawGrid(ctx,statuses,campaign.quantity)
-  round(ctx,55,1523,472,90,20,'#e2f3ee')
-  round(ctx,548,1523,477,90,20,'#fbe6e6')
-  drawText(ctx,totals.available+' DISPONÍVEIS',79,1580,435,'800 32px Arial',brand)
-  drawText(ctx,totals.unavailable+' INDISPONÍVEIS',570,1580,430,'800 30px Arial','#a34646')
-  round(ctx,44,1635,992,246,24,'#ffffff')
-  drawQr(ctx,url,73,1650,210)
-  drawText(ctx,'ESCANEIE PARA PARTICIPAR',305,1706,700,'800 32px Arial',brand)
-  drawText(ctx,'ou use o link da campanha',305,1750,705,'500 28px Arial','#425e58')
-  drawText(ctx,PUBLIC_SITE_HOST+'/campanha/',305,1790,680,'700 24px Arial','#23423b')
-  drawText(ctx,campaign.slug,305,1830,680,'700 24px Arial','#23423b')
-  drawText(ctx,'Confira a disponibilidade atual antes de reservar.',70,1900,930,'600 23px Arial','#4c665f')
-  drawText(ctx,'Imagem atualizada em '+new Date(now).toLocaleString('pt-BR'),70,1920-7,900,'400 18px Arial','#758c84')
+  const unavailable=statuses.filter(st=>st==='unavailable').length
+  const available=quantity-unavailable
+
+  // fundo e marca
+  ctx.fillStyle=C.escuro;ctx.fillRect(0,0,W,H)
+  const mx=60,my=56
+  round(ctx,mx,my,84,62,10,C.bilhete)
+  ctx.fillStyle=C.escuro
+  for(const nx of [mx,mx+84]){ctx.beginPath();ctx.arc(nx,my+31,11,0,Math.PI*2);ctx.fill()}
+  drawText(ctx,'♥',mx+42,my+44,60,'400 34px '+SANS,C.escuro,'center')
+  ctx.font='800 44px '+SERIF;ctx.fillStyle='#ffffff';ctx.fillText('Ajude',166,my+46)
+  const wAjude=ctx.measureText('Ajude ').width
+  ctx.font='400 44px '+SERIF;ctx.fillStyle='#a9cfc0';ctx.fillText('e',166+wAjude,my+46)
+  const wE=ctx.measureText('e ').width
+  ctx.font='800 44px '+SERIF;ctx.fillStyle='#ffffff';ctx.fillText('Ganhe',166+wAjude+wE,my+46)
+  drawText(ctx,'Escolha seu número e ajude uma causa.',W-60,my+44,420,'400 24px '+SANS,C.claro,'right')
+
+  // cartela
+  const cx=60,cw=W-120,cy=172,pad=36,inner=cw-pad*2
+  const stubH=150,qrBlock=300
+  const cardBottom=H-qrBlock-64
+  round(ctx,cx+16,cy+16,cw,cardBottom-cy,10,C.mata)
+  round(ctx,cx,cy,cw,cardBottom-cy,10,C.papel,C.tinta,4)
+  let y=cy+pad+22
+  drawText(ctx,'Cartela',cx+pad,y,inner,'500 26px '+SANS,C.tinta3)
+  y+=58
+  const titleLines=wrapText(ctx,campaign.title,cx+pad,y,inner,64,2,'800 56px '+SERIF,C.tinta)
+  y+=(titleLines-1)*64+48
+  if(campaign.prizes?.[0])wrapText(ctx,'Prêmio: '+campaign.prizes[0],cx+pad,y,inner,38,1,'400 30px '+SANS,C.tinta2)
+  y+=30
+  ctx.fillStyle=C.tinta;ctx.fillRect(cx,y,cw,4)
+  y+=4
+  const stubTop=cardBottom-stubH
+  const gridSpace=quantity<=160?Math.min(720,Math.ceil(quantity/10)*56):430
+  const coverH=Math.max(220,Math.min(430,stubTop-y-gridSpace-64))
+  await drawCover(ctx,campaign.coverImage,cx+2,y,cw-4,coverH,campaign.emoji)
+  ctx.fillStyle=C.tinta;ctx.fillRect(cx,y+coverH,cw,4)
+  y+=coverH+4+30
+  drawGrid(ctx,statuses,quantity,cx+pad,y,inner,stubTop-y-30)
+
+  // linha picotada e canhoto
+  round(ctx,cx+2,stubTop,cw-4,stubH-2,[0,0,8,8],C.bilheteClaro)
+  ctx.save();ctx.strokeStyle=C.tinta;ctx.lineWidth=4;ctx.setLineDash([14,10])
+  ctx.beginPath();ctx.moveTo(cx,stubTop);ctx.lineTo(cx+cw,stubTop);ctx.stroke();ctx.restore()
+  // entalhes do picote: só a metade de dentro da cartela aparece
+  ctx.save();ctx.beginPath();ctx.rect(cx,cy,cw,cardBottom-cy);ctx.clip()
+  for(const nx of [cx,cx+cw]){
+    ctx.beginPath();ctx.arc(nx,stubTop,20,0,Math.PI*2);ctx.fillStyle=C.escuro;ctx.fill()
+    ctx.strokeStyle=C.tinta;ctx.lineWidth=4;ctx.stroke()
+  }
+  ctx.restore()
+  const draw=campaign.drawType==='date'&&campaign.drawDate?dateBR(campaign.drawDate):'Ao completar'
+  const cols=[[money(campaign.price),'por número'],[String(available),available===1?'número livre':'números livres'],[draw,'sorteio']]
+  const colW=cw/3
+  cols.forEach(([value,label],i)=>{
+    const colX=cx+colW*i+colW/2
+    drawText(ctx,value,colX,stubTop+70,colW-24,'800 42px '+SERIF,C.tinta,'center')
+    drawText(ctx,label,colX,stubTop+112,colW-24,'400 26px '+SANS,C.tinta2,'center')
+    if(i){ctx.fillStyle='#e9dca7';ctx.fillRect(cx+colW*i,stubTop+24,2,stubH-48)}
+  })
+
+  // QR e link
+  const qy=cardBottom+56,qs=228
+  drawQr(ctx,url,60,qy,qs)
+  drawText(ctx,'Aponte a câmera',320,qy+62,700,'800 46px '+SERIF,'#ffffff')
+  drawText(ctx,'para escolher seus números',320,qy+112,700,'400 32px '+SANS,C.claro)
+  drawText(ctx,PUBLIC_SITE_HOST+'/campanha/',320,qy+170,700,'700 27px '+SANS,C.bilhete)
+  wrapText(ctx,campaign.slug,320,qy+208,700,34,1,'700 27px '+SANS,C.bilhete)
+  const stampAt=new Date(now).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  drawText(ctx,'Números de '+stampAt+'. Confira no site antes de reservar.',60,H-34,W-120,'400 24px '+SANS,'#a9cfc0')
+  
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png',.94))
   if(!blob)throw new Error('Não foi possível gerar a arte.')
   return {blob,url}
