@@ -51,6 +51,10 @@ p{margin:0}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--tinta);color:#fff;padding:10px 14px;border-radius:var(--r-sm);font-weight:600}
 .skip:focus{top:12px}
 .shell{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+/* nenhum conteúdo pode alargar a página no celular */
+#conteudo{overflow-x:clip}
+.detailGrid>*,.createGrid>*,.heroGrid>*,.organizer>*,.howCols>*,.foot>*{min-width:0}
+.detailTitle,.box,.buybox,.cardbody,.participation,.paymentReviewCard,.reservationConfirmed,.manageCampaign,.statusShare{overflow-wrap:anywhere}
 
 /* rótulo curto acima de títulos (em caixa normal, sem espaçamento largo) */
 .eyebrow{display:inline-block;font:600 14px/1.3 var(--sans);color:var(--mata)}
@@ -134,13 +138,13 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 .cartelaHead span{font:600 13px var(--sans);color:var(--tinta-3)}
 .cartelaHead strong{font:800 21px/1.2 var(--serif);letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cartelaHead em{font-style:normal;font-size:14px;color:var(--tinta-2)}
-.cartelaGrid{list-style:none;margin:0;padding:16px 22px 18px;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cartelaGrid{list-style:none;margin:0;padding:16px 22px 18px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .cartelaGrid li{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linha-forte);border-radius:4px;font:600 14px var(--serif);font-variant-numeric:tabular-nums;color:var(--tinta-2)}
 .cartelaGrid li.taken{color:var(--linha-forte);border-color:var(--linha)}
 .cartelaGrid li.taken::after{content:'';position:absolute;inset:3px;border:2px solid var(--carimbo);border-radius:50%;opacity:.85;transform:rotate(-12deg);animation:carimbo .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(300ms + var(--d,0ms))}
 .cartelaGrid li.pick{background:var(--bilhete);border-color:var(--tinta);color:var(--tinta);font-weight:800}
 @keyframes carimbo{from{opacity:0;transform:rotate(-12deg) scale(1.8)}to{opacity:.85;transform:rotate(-12deg) scale(1)}}
-.cartelaStub{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px dashed var(--tinta);margin:0 -1.5px -1.5px;background:var(--bilhete-claro);border-radius:0 0 6px 6px}
+.cartelaStub{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px dashed var(--tinta);margin:0 -1.5px -1.5px;background:var(--bilhete-claro);border-radius:0 0 6px 6px}
 .cartelaStub::before,.cartelaStub::after{content:'';position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--papel);border:1.5px solid var(--tinta)}
 .cartelaStub::before{left:-11px;clip-path:inset(0 0 0 50%)}
 .cartelaStub::after{right:-11px;clip-path:inset(0 50% 0 0)}
@@ -160,7 +164,7 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 
 /* faixa "do número ao sorteio" */
 .howBand{background:var(--mata-escuro);color:#fff;padding:80px 0}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);counter-reset:passo;border-top:2px dashed rgba(255,255,255,.28)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:passo;border-top:2px dashed rgba(255,255,255,.28)}
 .steps li{counter-increment:passo;padding:30px 28px 6px 0;position:relative}
 .steps li::before{content:counter(passo);display:grid;place-items:center;width:44px;height:44px;margin-top:-53px;margin-bottom:20px;border-radius:50%;background:var(--bilhete);color:var(--mata-escuro);font:800 20px var(--serif);box-shadow:0 0 0 6px var(--mata-escuro)}
 .steps h3{font-size:21px;color:#fff;margin-bottom:8px}
@@ -194,7 +198,7 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 .prizeLine{margin-top:auto!important;padding-top:14px;font-size:15px;font-weight:600;line-height:1.35}
 .prizeLine span{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:4px;background:var(--bilhete);font-size:13px;font-weight:700;vertical-align:1px}
 /* canhoto destacável */
-.stub{position:relative;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:14px 20px 16px;border-top:2px dashed var(--linha-forte);background:var(--nevoa)}
+.stub{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:14px 20px 16px;border-top:2px dashed var(--linha-forte);background:var(--nevoa)}
 .stub::before,.stub::after{content:'';position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--papel);border:1px solid var(--linha)}
 .stub::before{left:-10px}
 .stub::after{right:-10px}
@@ -239,7 +243,7 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 .detailTitle [role="status"]{margin-top:10px;font-size:15px;color:var(--mata)}
 .shareActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .shareActions .jumpToNumbers{display:none}
-.infoCards{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0 8px;border:1.5px solid var(--tinta);border-radius:6px;overflow:hidden}
+.infoCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 8px;border:1.5px solid var(--tinta);border-radius:6px;overflow:hidden}
 .infoCards article{padding:16px 18px;background:var(--papel)}
 .infoCards article+article{border-left:1.5px dashed var(--tinta)}
 .infoCards small{display:block;font-size:14px;color:var(--tinta-3)}
@@ -310,7 +314,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .statusShare p{font-size:16px;line-height:1.6;color:var(--tinta-2)}
 .statusShare small{display:block;margin-top:10px;font-size:14px;line-height:1.55;color:var(--tinta-3)}
 .statusShare .btn{margin:14px 8px 0 0}
-.statusSharePreview{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:20px;margin-top:18px;align-items:start}
+.statusSharePreview{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
 .statusSharePreview img{display:block;width:100%;max-width:200px;aspect-ratio:9/16;object-fit:contain;border-radius:var(--r);background:#fff;box-shadow:var(--sombra)}
 .statusShareActions{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .statusShareActions .btn{margin:0 0 6px}
@@ -322,7 +326,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .authSide>div{max-width:470px}
 .authSide h1{font-size:clamp(32px,3.4vw,46px);font-weight:800;letter-spacing:-.025em;line-height:1.1}
 .authSide p{margin-top:16px;font-size:18px;line-height:1.6;color:#c4ded2}
-.authTicket{list-style:none;margin:0;padding:18px;display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:470px;border:1.5px solid rgba(255,255,255,.35);border-radius:6px;transform:rotate(-1.5deg)}
+.authTicket{list-style:none;margin:0;padding:18px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:470px;border:1.5px solid rgba(255,255,255,.35);border-radius:6px;transform:rotate(-1.5deg)}
 .authTicket li{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:3px;font:600 13px var(--serif);color:#a9cfc0}
 .authTicket li.taken{color:rgba(255,255,255,.3)}
 .authTicket li.taken::after{content:'';position:absolute;inset:3px;border:2px solid #f08a74;border-radius:50%;transform:rotate(-12deg);opacity:.8}
@@ -357,10 +361,10 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .createGrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
 .formcard{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r-lg);padding:32px;display:flex;flex-direction:column;gap:18px}
 .formcard h2{font-size:24px;padding-bottom:16px;border-bottom:1px solid var(--linha)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .prizeRow{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
 .prizeRow button{border:1.5px solid #f2c9c2;border-radius:var(--r-sm);background:#fdf1ef;color:var(--carimbo);font-size:20px;cursor:pointer}
-.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .choice button{min-height:56px;padding:12px;border:1.5px solid var(--linha-forte);background:var(--papel);border-radius:var(--r-sm);font-weight:600;font-size:15px;cursor:pointer}
 .choice button.active{border-color:var(--tinta);background:var(--bilhete-claro);box-shadow:inset 0 0 0 1px var(--tinta)}
 .projection{padding:16px 18px;border-radius:var(--r-sm);background:var(--mata-claro)}
@@ -400,7 +404,9 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .coverFitActions button.active{border-color:var(--tinta);background:var(--bilhete-claro);font-weight:700}
 .cover.withImage,.detailCover.withImage,.previewCover.withImage{background:var(--nevoa)}
 .cover.withImage>img,.detailCover.withImage>img,.previewCover.withImage>img{width:100%;height:100%;display:block;object-fit:contain}
-.cover.withImage>img,.detailCover.withImage>img{position:absolute;inset:0}
+.cover.withImage>img,.detailCover.withImage>img{position:absolute;inset:0;z-index:1}
+/* fotos fora do formato da capa: fundo desfocado da própria foto, em vez de faixas cinza */
+.cover.withImage>img.coverBg,.detailCover.withImage>img.coverBg{z-index:0;object-fit:cover;filter:blur(22px) saturate(1.15);transform:scale(1.2);opacity:.9}
 .detailCover.withImage{display:block}
 
 /* Mercado Pago */
@@ -472,7 +478,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .paymentReviewCard small{font-size:14px;color:var(--mata);font-weight:700}
 
 /* ---------- como funciona ---------- */
-.howCols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.howCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
 .howCols>section{display:flex;flex-direction:column;align-items:flex-start}
 .howCols h2{font-size:28px;font-weight:800;padding-bottom:16px;margin-bottom:8px;border-bottom:2px dashed var(--tinta);align-self:stretch}
 .howSteps{list-style:none;margin:0 0 24px;padding:0;counter-reset:passo}
@@ -490,7 +496,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 @media (max-width:1040px){
   .heroGrid{gap:40px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .steps{grid-template-columns:repeat(2,1fr);border-top:0;gap:0 32px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));border-top:0;gap:0 32px}
   .steps li{border-top:2px dashed rgba(255,255,255,.28);margin-top:28px}
   .detailGrid{grid-template-columns:minmax(0,1fr) 360px;gap:28px}
   .createGrid{grid-template-columns:minmax(0,1fr) 290px}
@@ -508,32 +514,32 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
   .nav nav>a.active{box-shadow:inset 3px 0 0 var(--mata)}
   .nav nav .btn{margin:8px 0 0;min-height:48px}
   .nav nav .avatar{margin:8px 0 0 10px}
-  .heroGrid{grid-template-columns:1fr;padding:40px 0 48px;gap:44px}
+  .heroGrid{grid-template-columns:minmax(0,1fr);padding:40px 0 48px;gap:44px}
   .heroText>p{font-size:17px}
   .heroArt{min-height:0}
   .cartela{transform:rotate(-1deg);box-shadow:7px 7px 0 var(--mata);width:calc(100% - 8px)}
   .section{padding:56px 0}
   .howBand{padding:56px 0}
-  .organizer{grid-template-columns:1fr;gap:32px;padding:56px 0}
-  .foot{grid-template-columns:1fr 1fr;gap:32px}
+  .organizer{grid-template-columns:minmax(0,1fr);gap:32px;padding:56px 0}
+  .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
   .footNote{grid-column:1/-1}
-  .filters{grid-template-columns:1fr 1fr}
+  .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .filters label:first-child{grid-column:1/-1}
-  .detailGrid{grid-template-columns:1fr}
+  .detailGrid{grid-template-columns:minmax(0,1fr)}
   .buybox{position:relative;top:auto}
   .shareActions .jumpToNumbers{display:inline-flex}
   .shareActions .shareBtn{background:var(--papel);color:var(--mata);border-color:var(--linha-forte)}
-  .auth{grid-template-columns:1fr}
+  .auth{grid-template-columns:minmax(0,1fr)}
   .authSide{display:none}
   .authForm{place-items:start center;padding:32px 20px 48px;min-height:100dvh}
   .authBox>.logo{display:flex;width:max-content;margin-bottom:28px}
   .createHead{flex-direction:column;align-items:flex-start;gap:20px}
-  .createGrid{grid-template-columns:1fr}
+  .createGrid{grid-template-columns:minmax(0,1fr)}
   .preview{display:none}
   .dashHero{margin:0 -16px;border-radius:0;padding:32px 20px 52px}
   .dashHero .btn{display:none}
   .tabs{margin-left:0}
-  .howCols{grid-template-columns:1fr;gap:40px}
+  .howCols{grid-template-columns:minmax(0,1fr);gap:40px}
   .participation{grid-template-columns:48px minmax(0,1fr);gap:14px}
   .participation>span{width:48px;height:48px;font-size:19px}
   .participation aside{grid-column:2;align-items:flex-start;text-align:left}
@@ -541,6 +547,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 
 @media (max-width:560px){
   body{font-size:16px}
+  .btn{white-space:normal;text-align:center}
   .heroText h1{font-size:clamp(34px,10vw,44px)}
   .search button{padding:0 16px}
   .cartelaGrid{gap:4px;padding:14px 16px 16px}
@@ -548,20 +555,20 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
   .cartelaHead{padding:16px 16px 12px}
   .cartelaHead strong{font-size:18px}
   .cartelaStub b{font-size:16px}
-  .grid{grid-template-columns:1fr;gap:18px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:18px}
   .heading{flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:22px}
-  .steps{grid-template-columns:1fr}
+  .steps{grid-template-columns:minmax(0,1fr)}
   .steps li{padding-right:0}
-  .foot{grid-template-columns:1fr}
-  .filters{grid-template-columns:1fr}
-  .infoCards{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:minmax(0,1fr)}
+  .filters{grid-template-columns:minmax(0,1fr)}
+  .infoCards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .infoCards article:last-child{grid-column:1/-1;border-left:0;border-top:1.5px dashed var(--tinta)}
   .buybox{padding:18px 16px;box-shadow:5px 5px 0 var(--mata)}
   .numberGrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:300px}
-  .row,.choice{grid-template-columns:1fr}
+  .row,.choice{grid-template-columns:minmax(0,1fr)}
   .formcard{padding:22px 18px}
   .actions .btn{flex:1}
-  .statusSharePreview{grid-template-columns:1fr}
+  .statusSharePreview{grid-template-columns:minmax(0,1fr)}
   .statusSharePreview img{max-width:220px;margin:auto}
   .statusShare{padding:18px}
   .paymentReview,.guestLinkCard,.manageCampaign{padding:18px}
