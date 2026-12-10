@@ -90,8 +90,10 @@ export default function Dashboard(){
       <CampaignCard campaign={c}/>
       <div className="ownedActions">
         {c.status==='archived'
-          ? <Link className="btn ghost" to={'/campanha/'+c.slug}>Consultar histórico</Link>
-          : <><Link className="btn primary" to={'/campanha/'+c.slug+'/editar'}>Editar e gerenciar</Link>
+          ? <><Link className="btn ghost" to={'/campanha/'+c.slug+'/numeros'}>Ver reservas</Link>
+              <Link className="btn ghost" to={'/campanha/'+c.slug}>Consultar histórico</Link></>
+          : <><Link className="btn primary" to={'/campanha/'+c.slug+'/numeros'}>Gerenciar números</Link>
+              <Link className="btn ghost" to={'/campanha/'+c.slug+'/editar'}>Editar</Link>
               <Link className="btn ghost" to={'/campanha/'+c.slug}>Visualizar</Link></>}
       </div>
     </div>)}{!owned.length&&<Empty text="Você ainda não criou uma campanha." link="/criar" action="Criar minha primeira ajuda"/>}</section>}

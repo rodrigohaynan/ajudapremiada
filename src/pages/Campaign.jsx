@@ -126,6 +126,7 @@ export default function Campaign() {
           <div className="shareActions">
             {c.status !== 'archived' && <button className="btn primary jumpToNumbers" type="button" onClick={() => document.getElementById('numeros')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Escolher números</button>}
             <button className="btn primary shareBtn" type="button" onClick={shareCampaign}>Compartilhar campanha</button>
+            {user?.id && user.id === c.ownerId && <Link className="btn ghost" to={'/campanha/' + c.slug + '/numeros'}>Gerenciar números</Link>}
             {user?.id && user.id === c.ownerId && <Link className="btn ghost" to={'/campanha/' + c.slug + '/editar'}>Editar campanha</Link>}
           </div>
           {shareStatus && <p role="status">{shareStatus}</p>}
