@@ -86,6 +86,7 @@ export default function Dashboard(){
      ?<section className="list">{parts.map(p=><article className="participation" key={p.id}><span aria-hidden="true">{p.numbers.length}</span><div><small>{p.identifiedFromGuest?'Participação feita sem login':'Participação registrada'}</small><h3>{p.campaign?.title||'Campanha'}</h3><p>Números: <b>{p.numbers.map(n=>String(n).padStart(3,'0')).join(', ')}</b></p></div><aside><i>{statusLabel[p.status]||p.status}</i><b>{money(p.amount)}</b>{p.campaign&&<Link to={`/campanha/${p.campaign.slug}`}>Abrir campanha</Link>}</aside></article>)}{!parts.length&&<Empty text="Você ainda não participou de nenhuma campanha." link="/explorar" action="Explorar campanhas"/>}</section>
      :<section className="grid dashGrid">{owned.map(c=><div className={'ownedCard '+(c.status==='archived'?'ownedArchived':'')} key={c.id}>
       {c.status==='archived'&&<div className="archivedTag">Arquivada: somente consulta</div>}
+      {c.status==='paused'&&<div className="archivedTag">Pausada pela administração</div>}
       <CampaignCard campaign={c}/>
       <div className="ownedActions">
         {c.status==='archived'

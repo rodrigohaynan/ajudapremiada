@@ -119,7 +119,7 @@ export default function ManageNumbers() {
   const archived = campaign.status === 'archived'
 
   return <main className="shell page manageNumbers">
-    <Link className="back" to="/painel">Voltar ao painel</Link>
+    {campaign.ownerId === user.id ? <Link className="back" to="/painel">Voltar ao painel</Link> : <Link className="back" to="/admin">Voltar ao admin</Link>}
     <div className="pageTitle">
       <h1>Gerenciar números</h1>
       <p><Link to={`/campanha/${campaign.slug}`}>{campaign.title}</Link></p>

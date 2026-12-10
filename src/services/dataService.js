@@ -75,6 +75,10 @@ const localService={
  async listCampaignParticipations(){return []},
  async updateParticipation(){throw new Error('O controle de números exige conexão com o Supabase.')},
  async registerSale(){throw new Error('O controle de números exige conexão com o Supabase.')},
+ async adminOverview(){throw new Error('A área de administração exige conexão com o Supabase.')},
+ async adminCampaigns(){return []},
+ async adminUsers(){return []},
+ async adminCampaignAction(){throw new Error('A área de administração exige conexão com o Supabase.')},
  async listReservedNumbers(campaignId){return read(K.parts,[]).filter(p=>p.campaignId===campaignId).flatMap(p=>p.numbers)},
  async listNumberStatuses(campaignId){return (await this.listReservedNumbers(campaignId)).map(number=>({number,status:'paid'}))}
 }
@@ -168,6 +172,17 @@ async function fetchAllNumberRows(campaignId, onlyOccupied=false){
     offset+=1000
   }
   return items
+}
+
+const adminMessages={
+  ADMIN_ONLY:'Esta área é exclusiva da administração.',
+  CAMPAIGN_NOT_FOUND:'Campanha não encontrada.',
+  ONLY_ACTIVE_CAN_PAUSE:'Só campanhas ativas podem ser pausadas.',
+  ONLY_PAUSED_CAN_RESUME:'Só campanhas pausadas podem ser reativadas.'
+}
+const adminError=error=>{
+  const code=Object.keys(adminMessages).find(k=>String(error?.message||'').includes(k))
+  return new Error(code?adminMessages[code]:'Não foi possível concluir. Atualize a página e tente novamente.')
 }
 
 const supabaseService={
@@ -414,6 +429,25 @@ const supabaseService={
     p_campaign_id:campaignId,p_numbers:numbers,p_full_name:name,p_ddd:ddd,p_phone:phone,p_email:email})
   if(error) throw ownerError(error)
   return data
+ },
+ async adminOverview(){
+  const {data,error}=await supabase.rpc('admin_overview')
+  if(error) throw adminError(error)
+  return data||{}
+ },
+ async adminCampaigns(){
+  const {data,error}=await supabase.rpc('admin_campaigns')
+  if(error) throw adminError(error)
+  return (data||[]).map(c=>({...c,price:Number(c.price),paid_amount:Number(c.paid_amount)}))
+ },
+ async adminUsers(){
+  const {data,error}=await supabase.rpc('admin_users')
+  if(error) throw adminError(error)
+  return data||[]
+ },
+ async adminCampaignAction(campaignId,action){
+  const {error}=await supabase.rpc('admin_campaign_action',{p_campaign_id:campaignId,p_action:action})
+  if(error) throw adminError(error)
  },
  async listOwnedCampaigns(userId){
   const {data,error}=await supabase.from('campaigns').select(campaignSelect).eq('owner_id',userId).order('created_at',{ascending:false})

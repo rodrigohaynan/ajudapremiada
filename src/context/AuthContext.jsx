@@ -26,8 +26,11 @@ const authError=error=>{
 
 const shapeUser=async authUser=>{
   if(!authUser) return null
-  const {data}=await supabase.from('profiles').select('full_name').eq('id',authUser.id).maybeSingle()
-  return {id:authUser.id,email:authUser.email,name:data?.full_name||authUser.user_metadata?.full_name||authUser.email?.split('@')[0]||'Usuário'}
+  const [{data},admin]=await Promise.all([
+    supabase.from('profiles').select('full_name').eq('id',authUser.id).maybeSingle(),
+    supabase.rpc('is_admin').then(r=>r.data===true,()=>false)
+  ])
+  return {id:authUser.id,email:authUser.email,isAdmin:admin,name:data?.full_name||authUser.user_metadata?.full_name||authUser.email?.split('@')[0]||'Usuário'}
 }
 
 export function AuthProvider({children}){

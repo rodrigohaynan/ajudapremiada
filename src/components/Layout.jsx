@@ -25,6 +25,7 @@ export default function Layout() {
           <NavLink to="/explorar">Explorar</NavLink>
           <NavLink to="/como-funciona">Como funciona</NavLink>
           <Link to="/criar" className="btn ghost">Criar campanha</Link>
+          {user?.isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user
             ? <><Link to="/painel" className="avatar" aria-label="Minha conta">{user.name?.[0] || 'U'}</Link><button type="button" className="linkbtn" onClick={logout}>Sair</button></>
             : <Link to="/entrar" className="btn primary">Entrar</Link>}
