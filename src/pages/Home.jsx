@@ -9,7 +9,7 @@ const quickCategories = ['Saúde', 'Animais', 'Educação', 'Esporte', 'Solidari
 const steps = [
   ['Escolha a campanha', 'Confira a causa, o prêmio, quem organiza e a regra do sorteio antes de participar.'],
   ['Reserve seus números', 'Sem criar conta. Os números escolhidos ficam guardados para você por 30 minutos.'],
-  ['Pague por Pix', 'O valor vai direto para a chave Pix de quem organiza. Envie o comprovante pela própria página.'],
+  ['Pague por Pix', 'Copie o código Pix com o valor já preenchido e pague direto a quem organiza. Envie o comprovante pela própria página.'],
   ['Acompanhe o sorteio', 'O organizador confere o pagamento e divulga o resultado conforme a regra da campanha.'],
 ]
 

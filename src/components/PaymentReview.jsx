@@ -28,6 +28,8 @@ export default function PaymentReview(){
   }catch(e){setError(e.message||'Não foi possível analisar o comprovante.')}
   finally{setBusy('')}
  }
+ // Sem comprovantes pendentes, o quadro some para não ocupar espaço no painel.
+ if(!loading&&!error&&!notice&&!items.length) return null
  return <section className="paymentReview">
   <div className="paymentReviewTop">
    <div><h2>Comprovantes para conferir</h2><p>Confira o recebimento no extrato bancário antes de confirmar.</p></div>

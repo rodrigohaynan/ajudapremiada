@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom'
 
 export const money = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0))
 
-export default function CampaignCard({ campaign: c }) {
+export default function CampaignCard({ campaign: c, preview = false }) {
   const quantity = Math.max(0, Number(c.quantity) || 0)
   const unavailable = Math.min(quantity, Math.max(0, Number(c.unavailable ?? c.sold ?? 0)))
   const available = quantity - unavailable
   const pct = quantity ? Math.round(unavailable / quantity * 100) : 0
 
-  return <Link className="card" to={`/campanha/${c.slug}`}>
+  // Na criação, o cartão é só uma prévia: não navega para lugar nenhum.
+  const Box = preview ? 'div' : Link
+  const boxProps = preview ? { className: 'card cardPreview', 'aria-hidden': true } : { className: 'card', to: `/campanha/${c.slug}` }
+  return <Box {...boxProps}>
     <div className={`cover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0b6b4f' }}>
       {c.coverImage ? <><img className="coverBg" src={c.coverImage} alt="" aria-hidden="true" loading="lazy" /><img src={c.coverImage} alt="" loading="lazy" /></> : <span aria-hidden="true">{c.emoji || '🎁'}</span>}
       <div className="badges"><i>{c.category}</i>{c.verified && <i className="ok">Verificada</i>}</div>
@@ -26,5 +29,5 @@ export default function CampaignCard({ campaign: c }) {
         <small>{available} de {quantity} livres</small>
       </div>
     </div>
-  </Link>
+  </Box>
 }

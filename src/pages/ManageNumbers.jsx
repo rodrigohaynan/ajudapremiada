@@ -127,7 +127,7 @@ export default function ManageNumbers() {
 
     <div className="infoCards manageSummary">
       <article><small>Pagos</small><b>{summary.paidNumbers} {summary.paidNumbers === 1 ? 'número' : 'números'}</b><small>{money(summary.paidAmount)}</small></article>
-      <article><small>Aguardando pagamento</small><b>{summary.openNumbers}</b><small>{money(summary.openAmount)}</small></article>
+      <article><small>Aguardando pagamento</small><b>{summary.openNumbers} {summary.openNumbers === 1 ? 'número' : 'números'}</b><small>{money(summary.openAmount)}</small></article>
       <article><small>Livres</small><b>{summary.free}</b><small>de {campaign.quantity}</small></article>
     </div>
 

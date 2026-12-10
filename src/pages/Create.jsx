@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { dataService } from '../services/dataService'
 import { categories } from '../data/mockCampaigns'
-import { money } from '../components/CampaignCard'
+import CampaignCard, { money } from '../components/CampaignCard'
 import { prepareCampaignCover } from '../utils/coverImage'
 
 const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO']
@@ -274,7 +274,7 @@ export default function Create() {
             </div>
             {isEdit && !selectedFile && form.coverImage && <small>Para recuperar partes cortadas da foto antiga, escolha novamente o arquivo original.</small>}
             {imageError && <div className="imageError">{imageError}</div>}
-            <div className="coverSocialHint"><b>Miniatura de compartilhamento:</b> esta é a imagem preparada para aparecer quando o link da campanha for compartilhado no WhatsApp e nas redes sociais. A imagem será enviada ao Storage do Supabase e ficará vinculada à campanha. Ao compartilhar o link, a miniatura será gerada com base na capa pública atualizada.</div>
+            <div className="coverSocialHint"><b>Miniatura de compartilhamento:</b> esta é a imagem preparada para aparecer quando o link da campanha for compartilhado no WhatsApp e nas redes sociais. Se você trocar a foto, o WhatsApp pode levar um tempo para atualizar a prévia de links já enviados.</div>
           </div>
         </>}
 
@@ -314,14 +314,12 @@ export default function Create() {
       </section>
 
       <aside className="preview">
-        <span className="eyebrow">Prévia do cartão</span>
-        <div className={`previewCover ${form.coverImage ? 'withImage' : ''}`} style={{ '--accent': form.accent }}>{form.coverImage ? <img src={form.coverImage} alt="Capa da campanha" /> : form.emoji}</div>
-        <small>{form.category} • {form.city}/{form.state}</small>
-        <h3>{form.title || 'Título da sua campanha'}</h3>
-        <p>{prizes.filter(Boolean)[0] || 'Seu prêmio aparecerá aqui'}</p>
-        <b>{money(form.price)} <small>/ número</small></b>
-        <div className="progress"><i style={{ width: '18%' }} /></div>
-        <small>{form.quantity} números no lançamento</small>
+        <span className="eyebrow">Prévia de como a campanha aparece</span>
+        <CampaignCard preview campaign={{
+          title: form.title || 'Título da sua campanha', category: form.category, city: form.city || 'Cidade', state: form.state,
+          coverImage: form.coverImage, emoji: form.emoji, accent: form.accent, organizer: user?.name || 'Você',
+          prizes: [prizes.filter(Boolean)[0] || 'Seu prêmio aparecerá aqui'], price: form.price, quantity: form.quantity, unavailable: 0
+        }} />
       </aside>
     </div>
 
@@ -334,7 +332,7 @@ export default function Create() {
           <small>A exclusão apaga a campanha, os números e seus dados de configuração. Não poderá ser desfeita.</small>
         </> : <>
           <p>Esta campanha já possui histórico ou foi encerrada. Para preservar a identificação dos participantes, reservas e comprovantes, utilize o arquivamento.</p>
-          <small>{lifecycle?.participations||0} participação(ões) registrada(s). Campanhas arquivadas deixam de receber novos números, mas mantêm o link para consulta e acompanhamento de reservas já realizadas.</small>
+          <small>{(n=>n===1?'1 participação registrada.':`${n} participações registradas.`)(lifecycle?.participations||0)} Campanhas arquivadas deixam de receber novos números, mas mantêm o link para consulta e acompanhamento de reservas já realizadas.</small>
         </>}
       </div>
       {lifecycle && <button type="button" disabled={manageBusy||publishing} className={'btn '+(lifecycle.canDelete?'manageDelete':'manageArchive')}

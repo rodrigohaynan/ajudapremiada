@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Explore from './pages/Explore'
@@ -41,7 +41,7 @@ export default function App(){
       <Route path="/painel" element={<Dashboard/>}/>
       <Route path="/admin" element={<Admin/>}/>
       <Route path="/como-funciona" element={<How/>}/>
-      <Route path="*" element={<main className="shell page"><div className="empty"><b>404</b><h1>Página não encontrada</h1></div></main>}/>
+      <Route path="*" element={<main className="shell page"><div className="empty notFound"><b>404</b><h1>Página não encontrada</h1><p>O link pode estar incompleto ou a campanha pode ter mudado de endereço.</p><div className="notFoundActions"><Link className="btn primary" to="/explorar">Ver campanhas abertas</Link><Link className="btn ghost" to="/">Ir para o início</Link></div></div></main>}/>
     </Route>
     </Routes>
   </>

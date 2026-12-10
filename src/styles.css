@@ -47,6 +47,8 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spa
 p{margin:0}
 :focus-visible{outline:none;box-shadow:var(--foco);border-radius:6px}
 ::selection{background:var(--bilhete)}
+/* seta própria nos selects, igual em todos os navegadores */
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2313261f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:40px!important;cursor:pointer}
 .srOnly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--tinta);color:#fff;padding:10px 14px;border-radius:var(--r-sm);font-weight:600}
 .skip:focus{top:12px}
@@ -242,6 +244,11 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 .detailTitle>p,.box p{font-size:17px;line-height:1.7;color:var(--tinta-2);max-width:68ch}
 .detailTitle [role="status"]{margin-top:10px;font-size:15px;color:var(--mata)}
 .shareActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ownerBar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 22px;padding:14px 16px 14px 20px;background:var(--bilhete-claro);border:1.5px solid var(--tinta);border-radius:var(--r);box-shadow:4px 4px 0 var(--bilhete)}
+.ownerBar p{margin:0;font:700 17px var(--serif);color:var(--tinta)}
+.ownerBar div{display:flex;gap:8px;flex-wrap:wrap}
+.ownerBar .btn{min-height:42px;padding:8px 13px;font-size:14px}
+.infoCards article small+b+small{margin-top:2px}
 .shareActions .jumpToNumbers{display:none}
 .infoCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 8px;border:1.5px solid var(--tinta);border-radius:6px;overflow:hidden}
 .infoCards article{padding:16px 18px;background:var(--papel)}
@@ -257,6 +264,11 @@ a.cartela:hover{transform:rotate(0) translateY(-2px);box-shadow:12px 14px 0 var(
 /* caixa de compra = cartela interativa */
 .buybox{position:sticky;top:92px;background:var(--papel);border:1.5px solid var(--tinta);border-radius:6px;padding:22px;box-shadow:8px 8px 0 var(--mata)}
 .buybox>h2{font-size:22px;margin:4px 0 16px}
+.gridCount{margin:-4px 0 12px;font-size:14px;color:var(--tinta-2)}
+.gridCount b{font:800 15px var(--serif);color:var(--mata)}
+.gridWrap{position:relative}
+.gridWrap.scrolls::after{content:'';position:absolute;left:0;right:6px;bottom:0;height:34px;background:linear-gradient(rgba(255,255,255,0),var(--papel));pointer-events:none;border-radius:0 0 4px 4px}
+.gridWrap.scrolls .numberGrid{padding-bottom:22px}
 .numberGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:360px;overflow:auto;padding:2px 4px 2px 2px;overscroll-behavior:contain}
 .numberGrid button{min-height:44px;border:1px solid var(--linha-forte);background:var(--papel);border-radius:4px;font:600 15px var(--serif);font-variant-numeric:tabular-nums;color:var(--tinta);cursor:pointer;transition:background-color .12s,border-color .12s}
 .numberGrid button:hover:not(:disabled){border-color:var(--tinta);background:var(--bilhete-claro)}
@@ -398,7 +410,8 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .notice p{margin-top:4px;font-size:14px;line-height:1.55}
 .editWarning{font-size:14px;color:var(--tinta-2);background:var(--nevoa);border-radius:var(--r-sm);padding:12px 14px;line-height:1.5}
 .actions{display:flex;justify-content:flex-end;gap:10px;padding-top:20px;border-top:1px solid var(--linha)}
-.preview{position:sticky;top:96px;background:var(--papel);border:1.5px solid var(--tinta);border-radius:6px;padding:20px;box-shadow:8px 8px 0 var(--mata);display:flex;flex-direction:column;gap:6px}
+.preview{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px}
+.cardPreview{pointer-events:none}
 .previewCover{aspect-ratio:1200/630;border-radius:4px;background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#fff));display:grid;place-items:center;font-size:54px;margin:8px 0;overflow:hidden}
 .preview>small{font-size:14px;color:var(--tinta-3)}
 .preview h3{font-size:20px}
@@ -474,6 +487,9 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .participation p b{font-family:var(--serif)}
 .participation aside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
 .participation aside i{font-style:normal;font-size:13px;font-weight:700;background:var(--bilhete-claro);color:#6a520c;padding:4px 10px;border-radius:999px}
+.participation aside i.st-paid{background:var(--mata);color:#fff}
+.participation aside i.st-proof_review{background:var(--bilhete);color:var(--tinta)}
+.participation aside i.st-expired,.participation aside i.st-cancelled,.participation aside i.st-refunded{background:var(--nevoa);color:var(--tinta-3)}
 .participation aside b{font:800 18px var(--serif)}
 .participation aside>a{font-size:14px;font-weight:700;color:var(--mata);text-decoration:underline;text-underline-offset:3px}
 .dashGrid{margin-top:28px}
@@ -500,6 +516,9 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .paymentReviewCard h3{margin:6px 0;font-size:19px;overflow-wrap:anywhere}
 .paymentReviewCard p{font-size:15px;line-height:1.6;color:var(--tinta-2);overflow-wrap:anywhere}
 .paymentReviewCard small{font-size:14px;color:var(--mata);font-weight:700}
+
+.notFound p{max-width:46ch;margin:4px auto 0;color:var(--tinta-2)}
+.notFoundActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
 
 /* ---------- administração ---------- */
 .infoCards.adminStats{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -648,7 +667,7 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
   .infoCards.adminStats article:nth-child(even){border-left:1.5px dashed var(--tinta)}
   .infoCards.adminStats article:nth-child(n+3){border-top:1.5px dashed var(--tinta)}
   .buybox{padding:18px 16px;box-shadow:5px 5px 0 var(--mata)}
-  .numberGrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:300px}
+  .numberGrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:min(56vh,420px)}
   .row,.choice{grid-template-columns:minmax(0,1fr)}
   .formcard{padding:22px 18px}
   .actions .btn{flex:1}
