@@ -501,6 +501,12 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .paymentReviewCard p{font-size:15px;line-height:1.6;color:var(--tinta-2);overflow-wrap:anywhere}
 .paymentReviewCard small{font-size:14px;color:var(--mata);font-weight:700}
 
+/* ---------- administração ---------- */
+.infoCards.adminStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adminPage .reservation header h3 a{color:inherit;text-decoration:underline;text-decoration-color:var(--linha-forte);text-underline-offset:4px}
+.adminPage .reservation header h3 a:hover{text-decoration-color:var(--mata)}
+.chips .adminRefresh{margin-left:auto;border-style:dashed}
+
 /* ---------- gerenciar números (organizador) ---------- */
 .manageNumbers .pageTitle{margin:12px 0 20px}
 .manageNumbers .pageTitle p a{color:var(--mata);text-decoration:underline;text-underline-offset:3px}
@@ -575,6 +581,9 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 }
 
 @media (max-width:820px){
+  .infoCards.adminStats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .infoCards.adminStats article:nth-child(odd){border-left:0}
+  .infoCards.adminStats article:nth-child(n+3){border-top:1.5px dashed var(--tinta)}
   .shell{width:min(1180px,calc(100% - 32px))}
   .nav{height:64px}
   .hamb{display:flex}
@@ -633,6 +642,11 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
   .filters{grid-template-columns:minmax(0,1fr)}
   .infoCards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .infoCards article:last-child{grid-column:1/-1;border-left:0;border-top:1.5px dashed var(--tinta)}
+  .infoCards.adminStats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .infoCards.adminStats article:last-child{grid-column:auto}
+  .infoCards.adminStats article:nth-child(odd){border-left:0}
+  .infoCards.adminStats article:nth-child(even){border-left:1.5px dashed var(--tinta)}
+  .infoCards.adminStats article:nth-child(n+3){border-top:1.5px dashed var(--tinta)}
   .buybox{padding:18px 16px;box-shadow:5px 5px 0 var(--mata)}
   .numberGrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:300px}
   .row,.choice{grid-template-columns:minmax(0,1fr)}

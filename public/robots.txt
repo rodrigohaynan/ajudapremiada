@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /painel
+Disallow: /admin
 Disallow: /entrar
 Disallow: /criar
 Disallow: /redefinir-senha
