@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { dataService } from '../services/dataService'
 import CampaignCard,{money} from '../components/CampaignCard'
-import MercadoPagoConnect from '../components/MercadoPagoConnect'
 import PaymentReview from '../components/PaymentReview'
 import { formatMobile, isValidMobile } from '../utils/registration'
 
@@ -63,7 +62,7 @@ export default function Dashboard(){
    <section className="dashHero"><div><span className="eyebrow light">Minha conta</span><h1>Olá, {user.name?.split(' ')[0]}</h1><p>Acompanhe suas ajudas e organize suas campanhas.</p></div><Link className="btn white" to="/criar">Nova campanha</Link></section>
    {error&&<div className="error">{error}</div>}
    <div className="tabs"><button className={tab==='parts'?'active':''} onClick={()=>setTab('parts')}>Participações <b>{parts.length}</b></button><button className={tab==='owned'?'active':''} onClick={()=>setTab('owned')}>Campanhas <b>{owned.length}</b></button></div>
-   {tab==='owned' && <><MercadoPagoConnect user={user} /><PaymentReview /></>}
+   {tab==='owned' && <PaymentReview />}
    {tab==='parts' && contact && !contact.configured && <section className="guestLinkCard">
      <div>
        <span className="eyebrow">Participações sem login</span>
