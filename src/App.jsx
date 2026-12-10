@@ -9,6 +9,7 @@ import ResetPassword from './pages/ResetPassword'
 import Create from './pages/Create'
 import Dashboard from './pages/Dashboard'
 import How from './pages/How'
+import ManageNumbers from './pages/ManageNumbers'
 
 function ScrollToTopOnNavigation(){
   const { pathname } = useLocation()
@@ -35,6 +36,7 @@ export default function App(){
       <Route path="/campanha/:slug" element={<Campaign/>}/>
       <Route path="/criar" element={<Create/>}/>
       <Route path="/campanha/:slug/editar" element={<Create/>}/>
+      <Route path="/campanha/:slug/numeros" element={<ManageNumbers/>}/>
       <Route path="/painel" element={<Dashboard/>}/>
       <Route path="/como-funciona" element={<How/>}/>
       <Route path="*" element={<main className="shell page"><div className="empty"><b>404</b><h1>Página não encontrada</h1></div></main>}/>

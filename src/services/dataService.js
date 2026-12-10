@@ -5,6 +5,33 @@ const K={campaigns:'ap:campaigns',parts:'ap:participations'}
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}}
 const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
 const seed=()=>{if(!localStorage.getItem(K.campaigns))write(K.campaigns,seedCampaigns)}
+const pad3=n=>String(n).padStart(3,'0')
+// Traduz os códigos de erro das funções do organizador.
+function ownerError(error){
+  const msg=String(error?.message||'')
+  const taken=msg.match(/NUMBER_TAKEN:([\d,]+)/)
+  if(taken){
+    const list=taken[1].split(',').map(Number).map(pad3).join(', ')
+    return new Error(`Os números ${list} já estão com outra pessoa. Libere-os ou escolha outros.`)
+  }
+  const map={
+    AUTH_REQUIRED:'Entre na sua conta para continuar.',
+    ONLY_OWNER_CAN_MANAGE:'Somente o organizador pode gerenciar esta campanha.',
+    CAMPAIGN_ARCHIVED:'Campanha arquivada: somente consulta.',
+    CAMPAIGN_UNAVAILABLE:'A campanha precisa estar ativa para registrar vendas.',
+    NOT_PENDING:'Esta reserva não está mais aguardando pagamento.',
+    NOT_RELEASABLE:'Esta reserva já foi encerrada.',
+    INVALID_FULL_NAME:'Informe o nome do comprador.',
+    INVALID_PHONE:'Celular inválido. Informe DDD e número, ou deixe em branco.',
+    INVALID_EMAIL:'E-mail inválido. Corrija ou deixe em branco.',
+    INVALID_NUMBER_COUNT:'Escolha de 1 a 500 números, sem repetir.',
+    NUMBER_OUT_OF_RANGE:'Algum número não existe nesta campanha.',
+    INVALID_HOURS:'Prazo inválido.'
+  }
+  const code=Object.keys(map).find(k=>msg.includes(k))
+  return new Error(code?map[code]:(msg||'Não foi possível concluir a ação.'))
+}
+
 const localService={
  async listCampaigns(){seed();return read(K.campaigns,seedCampaigns)},
  async getCampaign(value){return (await this.listCampaigns()).find(c=>c.id===value||c.slug===value)||null},
@@ -45,6 +72,9 @@ const localService={
  async setParticipationContactPhone(){return {ok:true}},
  async listParticipations(userId){return read(K.parts,[]).filter(p=>p.userId===userId)},
  async listOwnedCampaigns(userId){return (await this.listCampaigns()).filter(c=>c.ownerId===userId)},
+ async listCampaignParticipations(){return []},
+ async updateParticipation(){throw new Error('O controle de números exige conexão com o Supabase.')},
+ async registerSale(){throw new Error('O controle de números exige conexão com o Supabase.')},
  async listReservedNumbers(campaignId){return read(K.parts,[]).filter(p=>p.campaignId===campaignId).flatMap(p=>p.numbers)},
  async listNumberStatuses(campaignId){return (await this.listReservedNumbers(campaignId)).map(number=>({number,status:'paid'}))}
 }
@@ -380,6 +410,27 @@ const supabaseService={
   }
   return [...byId.values()].sort((a,b)=>
     new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime())
+ },
+ async listCampaignParticipations(campaignId){
+  const {data,error}=await supabase.rpc('owner_campaign_participations',{p_campaign_id:campaignId})
+  if(error) throw ownerError(error)
+  return (data||[]).map(r=>({
+    id:r.participation_id,status:r.status,rawStatus:r.raw_status,origin:r.origin,
+    amount:Number(r.amount),createdAt:r.created_at,expiresAt:r.expires_at,paidAt:r.paid_at,
+    proofSubmittedAt:r.proof_submitted_at,name:r.full_name,ddd:r.ddd||'',phone:r.phone||'',
+    email:r.email||'',numbers:(r.numbers||[]).map(Number)
+  }))
+ },
+ async updateParticipation(id,action,hours=24){
+  const {data,error}=await supabase.rpc('owner_update_participation',{p_participation_id:id,p_action:action,p_hours:hours})
+  if(error) throw ownerError(error)
+  return data
+ },
+ async registerSale({campaignId,numbers,name,ddd='',phone='',email=''}){
+  const {data,error}=await supabase.rpc('owner_register_sale',{
+    p_campaign_id:campaignId,p_numbers:numbers,p_full_name:name,p_ddd:ddd,p_phone:phone,p_email:email})
+  if(error) throw ownerError(error)
+  return data
  },
  async listOwnedCampaigns(userId){
   const {data,error}=await supabase.from('campaigns').select(campaignSelect).eq('owner_id',userId).order('created_at',{ascending:false})

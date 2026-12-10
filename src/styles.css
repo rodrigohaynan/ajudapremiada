@@ -500,6 +500,52 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .paymentReviewCard p{font-size:15px;line-height:1.6;color:var(--tinta-2);overflow-wrap:anywhere}
 .paymentReviewCard small{font-size:14px;color:var(--mata);font-weight:700}
 
+/* ---------- gerenciar números (organizador) ---------- */
+.manageNumbers .pageTitle{margin:12px 0 20px}
+.manageNumbers .pageTitle p a{color:var(--mata);text-decoration:underline;text-underline-offset:3px}
+.manageSummary{margin:0 0 20px}
+.manageSummary small+b+small{margin-top:2px}
+.manageActions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.manageTools{display:flex;flex-direction:column;gap:12px;margin:20px 0 8px}
+.manageTools input{width:100%;min-height:48px;border:1.5px solid var(--linha-forte);border-radius:var(--r-sm);padding:10px 14px;font-size:16px;outline:0;background:var(--papel)}
+.manageTools input:focus{border-color:var(--mata);box-shadow:0 0 0 3px var(--mata-claro)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1.5px solid var(--linha-forte);border-radius:999px;background:var(--papel);font:600 14px var(--sans);color:var(--tinta-2);cursor:pointer}
+.chips button b{font:800 13px var(--serif);color:var(--tinta)}
+.chips button.active{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.chips button.active b{color:var(--bilhete)}
+.manageTip{font-size:14px;color:var(--tinta-3);line-height:1.55;margin:4px 0 16px;max-width:75ch}
+.reservations{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.reservation{display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linha);border-left:5px solid var(--linha-forte);border-radius:var(--r);overflow-wrap:anywhere}
+.reservation.tone-wait{border-left-color:#c08a2b}
+.reservation.tone-proof{border-left-color:var(--bilhete)}
+.reservation.tone-ok{border-left-color:var(--mata)}
+.reservation.tone-off{opacity:.85}
+.reservation header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:14px 16px 0}
+.reservation header h3{font-size:18px;margin-right:auto}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--nevoa);color:var(--tinta-2);white-space:nowrap}
+.tone-wait .badge:not(.plain){background:#fdf1d9;color:#6a4a0c}
+.tone-proof .badge:not(.plain){background:var(--bilhete);color:var(--tinta)}
+.tone-ok .badge:not(.plain){background:var(--mata);color:#fff}
+.badge.plain{background:var(--papel);border:1px solid var(--linha-forte)}
+.resBody{padding:8px 16px 12px;display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--tinta-2)}
+.resBody b{color:var(--tinta);font-family:var(--serif)}
+.resAmount{font:800 26px var(--serif);color:var(--tinta)!important;font-variant-numeric:tabular-nums}
+.resMeta{font-size:13px;color:var(--tinta-3)!important}
+.resMeta code{font:600 12px ui-monospace,Menlo,monospace;background:var(--nevoa);padding:1px 5px;border-radius:4px;color:var(--tinta-2)}
+.resContact{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.resContact a{color:var(--mata);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.reservation footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding:12px 16px 14px;border-top:1px dashed var(--linha-forte)}
+.reservation footer .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.linkbtn.danger{color:var(--carimbo);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.manualSale{display:flex;flex-direction:column;gap:14px;margin:8px 0 24px;padding:22px;background:var(--papel);border:1.5px solid var(--tinta);border-radius:6px;box-shadow:8px 8px 0 var(--mata);max-width:720px}
+.manualSale h2{font-size:22px}
+.manualSale>p{font-size:15px;color:var(--tinta-2)}
+.manualSale label{display:flex;flex-direction:column;gap:7px;font-size:15px;font-weight:600}
+.manualSale input{width:100%;min-height:48px;border:1.5px solid var(--linha-forte);border-radius:var(--r-sm);padding:11px 14px;font:400 16px var(--sans);outline:0}
+.manualSale input:focus{border-color:var(--mata);box-shadow:0 0 0 3px var(--mata-claro)}
+.fieldLabel{font-size:15px;font-weight:600}
+
 /* ---------- como funciona ---------- */
 .howCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
 .howCols>section{display:flex;flex-direction:column;align-items:flex-start}
