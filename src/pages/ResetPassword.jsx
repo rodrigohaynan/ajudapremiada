@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PasswordInput from '../components/PasswordInput'
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
@@ -107,11 +108,11 @@ export default function ResetPassword() {
           <p>Crie uma nova senha para acessar sua conta.</p>
           <form onSubmit={submit}>
             <label>Nova senha
-              <input type="password" autoComplete="new-password" minLength="8"
+              <PasswordInput autoComplete="new-password" minLength="8"
                 value={password} onChange={event => setPassword(event.target.value)} required/>
             </label>
             <label>Confirmar nova senha
-              <input type="password" autoComplete="new-password" minLength="8"
+              <PasswordInput autoComplete="new-password" minLength="8"
                 value={confirm} onChange={event => setConfirm(event.target.value)} required/>
             </label>
             <small className="authPasswordHint">Use pelo menos 8 caracteres e evite senhas utilizadas em outros sites.</small>

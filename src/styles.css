@@ -363,6 +363,13 @@ input::placeholder,textarea::placeholder{color:#8a9a93}
 .authPasswordHint,.authRegistrationHint{display:block;font-size:14px;color:var(--tinta-3);line-height:1.5}
 .prototype{display:block;background:var(--bilhete-claro);color:#6a520c;padding:12px 14px;border-radius:var(--r-sm);line-height:1.5;margin:18px 0;font-size:14px}
 
+/* campo de senha com olho */
+.passwordField{position:relative;display:block}
+.passwordField input{padding-right:54px!important}
+.passwordToggle{-webkit-tap-highlight-color:transparent;position:absolute;top:50%;right:4px;transform:translateY(-50%);width:46px;height:42px;display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:none;color:var(--tinta-2);cursor:pointer}
+.passwordToggle:hover{color:var(--mata);background:var(--nevoa)}
+.passwordToggle[aria-pressed="true"]{color:var(--mata)}
+
 /* ---------- criar / editar campanha ---------- */
 .create{background:var(--nevoa);min-height:80vh;padding:48px 0 96px}
 .createHead{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:32px}

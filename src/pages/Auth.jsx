@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PasswordInput from '../components/PasswordInput'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Logo } from '../components/Layout'
@@ -107,13 +108,13 @@ export default function Auth() {
             <input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="seuemail@exemplo.com"/>
           </label>
           {mode !== 'forgot' && <label>Senha
-            <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            <PasswordInput autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               minLength={mode === 'register' ? 8 : 6} required value={password}
               onChange={event => setPassword(event.target.value)}/>
           </label>}
           {mode === 'register' && <>
             <label>Confirmar senha
-              <input type="password" autoComplete="new-password" minLength={8} required
+              <PasswordInput autoComplete="new-password" minLength={8} required
                 value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)}/>
             </label>
             <small className="authRegistrationHint">A senha precisa ter no mínimo 8 caracteres. CPF e celular são utilizados para identificação e contato e não aparecem publicamente.</small>
