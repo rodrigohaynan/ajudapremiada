@@ -114,8 +114,21 @@ export default function Campaign() {
     } finally {setBusy(false)}
   }
 
+  const isOwner = Boolean(user?.id && user.id === c.ownerId)
+  const canManage = isOwner || Boolean(user?.isAdmin)
+  const isOpen = (c.status || 'active') === 'active'
+  const free = Math.max(0, c.quantity - reserved.length)
+  const scrolls = c.quantity > 30
+
   return <main className="shell detailPage">
     <Link className="back" to="/explorar">Voltar para campanhas</Link>
+    {canManage && <div className="ownerBar">
+      <p>{isOwner ? 'Você organiza esta campanha.' : 'Você está vendo como administração.'}</p>
+      <div>
+        <Link className="btn primary" to={'/campanha/' + c.slug + '/numeros'}>{c.status === 'archived' ? 'Ver reservas' : 'Gerenciar números'}</Link>
+        {isOwner && c.status !== 'archived' && <Link className="btn ghost" to={'/campanha/' + c.slug + '/editar'}>Editar campanha</Link>}
+      </div>
+    </div>}
     <div className="detailGrid">
       <section>
         <div className={`detailCover ${c.coverImage ? 'withImage' : ''}`} style={{ '--accent': c.accent || '#0f766e' }}>
@@ -126,12 +139,10 @@ export default function Campaign() {
           <div className="shareActions">
             {(c.status || 'active') === 'active' && <button className="btn primary jumpToNumbers" type="button" onClick={() => document.getElementById('numeros')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Escolher números</button>}
             <button className="btn primary shareBtn" type="button" onClick={shareCampaign}>Compartilhar campanha</button>
-            {user?.id && (user.id === c.ownerId || user.isAdmin) && <Link className="btn ghost" to={'/campanha/' + c.slug + '/numeros'}>Gerenciar números</Link>}
-            {user?.id && user.id === c.ownerId && <Link className="btn ghost" to={'/campanha/' + c.slug + '/editar'}>Editar campanha</Link>}
           </div>
           {shareStatus && <p role="status">{shareStatus}</p>}
         </div>
-        <div className="infoCards"><article><small>Valor por número</small><b>{money(c.price)}</b></article><article><small>Quantidade</small><b>{c.quantity}</b></article><article><small>Sorteio</small><b>{c.drawType === 'date' ? dateBR(c.drawDate) : 'Ao preencher'}</b></article></div>
+        <div className="infoCards"><article><small>Valor por número</small><b>{money(c.price)}</b></article>{isOpen ? <article><small>Números livres</small><b>{free}</b><small>de {c.quantity}</small></article> : <article><small>Quantidade</small><b>{c.quantity}</b></article>}<article><small>Sorteio</small><b>{c.drawType === 'date' ? dateBR(c.drawDate) : 'Ao preencher'}</b></article></div>
         <article className="box"><h2>{c.prizes?.length > 1 ? 'Prêmios' : 'Prêmio'}</h2><ul>{c.prizes?.map((prize, i) => <li key={`${prize}-${i}`}><b>{i + 1}º</b> {prize}</li>)}</ul></article>
         <article className="box"><h2>Sobre a causa</h2><p><b>{c.cause}</b></p><p>{c.customText}</p></article>
         <article className="box"><h2>Regra do sorteio</h2><p>{c.drawRule}</p></article>
@@ -151,7 +162,8 @@ export default function Campaign() {
         : <div className="buybox" id="numeros">
           <span className="eyebrow">Escolha seus números</span>
           <h2>{selected.length ? `${selected.length} selecionado(s)` : 'Toque nos números disponíveis'}</h2>
-          <div className="numberGrid">{Array.from({ length: c.quantity }, (_, i) => i + 1).map(number => <button key={number} type="button" disabled={reservedSet.has(number)} aria-pressed={selectedSet.has(number)} onClick={() => toggle(number)} className={selectedSet.has(number) ? 'sel' : ''}>{String(number).padStart(3, '0')}</button>)}</div>
+          <p className="gridCount"><b>{free}</b> {free === 1 ? 'livre' : 'livres'} de {c.quantity}{scrolls ? '. Role a cartela para ver todos.' : ''}</p>
+          <div className={'gridWrap' + (scrolls ? ' scrolls' : '')}><div className="numberGrid">{Array.from({ length: c.quantity }, (_, i) => i + 1).map(number => <button key={number} type="button" disabled={reservedSet.has(number)} aria-pressed={selectedSet.has(number)} onClick={() => toggle(number)} className={selectedSet.has(number) ? 'sel' : ''}>{String(number).padStart(3, '0')}</button>)}</div></div>
           <div className="legend" aria-hidden="true"><span className="lg free">Livre</span><span className="lg sel">Seu número</span><span className="lg taken">Reservado</span></div>
           <div className="total"><span>Total</span><b>{money(total)}</b></div>
           {recoverError&&<div className="error">{recoverError}</div>}
