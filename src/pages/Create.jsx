@@ -6,7 +6,6 @@ import { dataService } from '../services/dataService'
 import { categories } from '../data/mockCampaigns'
 import { money } from '../components/CampaignCard'
 import { prepareCampaignCover } from '../utils/coverImage'
-import MercadoPagoConnect from '../components/MercadoPagoConnect'
 
 const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO']
 const MIN_QUANTITY = 10
@@ -301,8 +300,7 @@ export default function Create() {
 
         {step === 4 && <>
           <h2>04. Pix e mensagem</h2>
-          <MercadoPagoConnect user={user} />
-          <div className="editWarning">A conexão Mercado Pago é uma preparação para pagamentos automáticos. Até a homologação e a aprovação comercial da modalidade, os recebimentos continuam por Pix manual.</div>
+          <p className="formHint">Quem participar recebe um código Pix com o valor já preenchido, para pagar direto na sua chave.</p>
           <label>Chave Pix<input value={form.pixKey} onChange={e => u('pixKey', e.target.value)} placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" />
             {form.pixKey.trim() && <small className={'keyHint' + (pixKeyInfo ? '' : ' bad')}>{pixKeyInfo ? `Chave reconhecida: ${pixKeyInfo.label} (${pixKeyInfo.key})` : 'Chave não reconhecida. Celular deve ter DDD, por exemplo (67) 99999-9999.'}</small>}
           </label>

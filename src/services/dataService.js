@@ -283,23 +283,6 @@ const supabaseService={
   }
   return data
  },
- async reserveNumbers({campaignId,numbers}){
-  const {data,error}=await supabase.rpc('reserve_campaign_numbers',{p_campaign_id:campaignId,p_numbers:numbers})
-  if(error) throw error
-  const reservation=data?.[0]
-  if(!reservation) throw new Error('Não foi possível criar a participação.')
-  const {data:payment,error:paymentError}=await supabase.rpc('get_payment_instructions',{p_participation_id:reservation.participation_id})
-  if(paymentError) throw paymentError
-  return {
-    id:reservation.participation_id,
-    campaignId,
-    numbers,
-    amount:Number(reservation.amount),
-    status:'aguardando-pagamento',
-    expiresAt:reservation.expires_at,
-    payment:payment?.[0] ? {pixKey:payment[0].pix_key,pixHolder:payment[0].pix_holder}:null
-  }
- },
  async reserveGuestNumbers({campaignId,numbers,participant}){
   const {data,error}=await supabase.functions.invoke('guest-reserve-numbers',{
     body:{

@@ -45,7 +45,7 @@ export default async (request: Request, context: Context) => {
     const description = escapeMeta((campaign.cause || campaign.description || "Conheça esta campanha no Ajude e Ganhe").slice(0, 210));
     const canonical = SITE_URL + "/campanha/" + encodeURIComponent(campaign.slug);
     const image = (campaign.cover_url || "").startsWith(backend + "/storage/v1/object/public/campaign-covers/")
-      ? escapeMeta(campaign.cover_url) : "";
+      ? escapeMeta(campaign.cover_url) : SITE_URL + "/og-ajude-e-ganhe.jpg";
 
     const meta = [
       '<meta property="og:type" content="website">',
@@ -63,7 +63,10 @@ export default async (request: Request, context: Context) => {
       image ? '<meta name="twitter:image" content="' + image + '">' : ""
     ].filter(Boolean).join("\n");
 
-    const html = (await response.text()).replace(/<head([^>]*)>/i,
+    // Remove as etiquetas padrão da página inicial para não competir com as da campanha.
+    const html = (await response.text())
+      .replace(/[ \t]*<meta[^>]*data-og-default[^>]*>\n?/gi, "")
+      .replace(/<head([^>]*)>/i,
       (_match, attrs) => "<head" + attrs + ">\n" + meta + "\n");
     const headers = new Headers(response.headers);
     headers.delete("content-length");

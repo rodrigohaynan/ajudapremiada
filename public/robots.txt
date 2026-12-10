@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /entrar
+Disallow: /criar
+Disallow: /redefinir-senha
+Disallow: /*/numeros
+Disallow: /*/editar
+
+Sitemap: https://ajudeeganhe.com.br/sitemap.xml

@@ -35,11 +35,13 @@ async function adminRpc(fn: string, data: Record<string, unknown>) {
   return body;
 }
 
+// Limite de tentativas por conexão. O navegador não entra na conta,
+// porque trocar de navegador não pode zerar o limite.
 async function hashedFingerprint(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "unknown";
-  const userAgent = (req.headers.get("user-agent") || "").slice(0, 200);
-  const key = new TextEncoder().encode(ip + "|" + userAgent + "|" + serviceKey);
+  const forwarded = (req.headers.get("x-forwarded-for") || "").split(",").map(v => v.trim()).filter(Boolean);
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") ||
+    forwarded[0] || "unknown";
+  const key = new TextEncoder().encode(ip + "|" + serviceKey);
   const hash = await crypto.subtle.digest("SHA-256", key);
   return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
 }
