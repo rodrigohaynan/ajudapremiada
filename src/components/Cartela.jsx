@@ -40,7 +40,7 @@ export default function Cartela({ campaign: c }) {
     <div className="cartelaStub">
       <div><b>{money(c?.price || 10)}</b><small>por número</small></div>
       <div><b>{c?.drawType === 'date' && dateBR(c?.drawDate) ? dateBR(c.drawDate) : 'Ao completar'}</b><small>sorteio</small></div>
-      <div><b>{quantity - unavailable}</b><small>números livres</small></div>
+      <div><b>{quantity - unavailable}</b><small>livres</small></div>
     </div>
   </>
 
