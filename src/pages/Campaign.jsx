@@ -144,8 +144,8 @@ export default function Campaign() {
         </div>
         <div className="infoCards"><article><small>Valor por número</small><b>{money(c.price)}</b></article>{isOpen ? <article><small>Números livres</small><b>{free}</b><small>de {c.quantity}</small></article> : <article><small>Quantidade</small><b>{c.quantity}</b></article>}<article><small>Sorteio</small><b>{c.drawType === 'date' ? dateBR(c.drawDate) : 'Ao preencher'}</b></article></div>
         <article className="box"><h2>{c.prizes?.length > 1 ? 'Prêmios' : 'Prêmio'}</h2><ul>{c.prizes?.map((prize, i) => <li key={`${prize}-${i}`}><b>{i + 1}º</b> {prize}</li>)}</ul></article>
-        <article className="box"><h2>Sobre a causa</h2><p><b>{c.cause}</b></p><p>{c.customText}</p></article>
-        <article className="box"><h2>Regra do sorteio</h2><p>{c.drawRule}</p></article>
+        <article className="box late"><h2>Sobre a causa</h2><p><b>{c.cause}</b></p><p>{c.customText}</p></article>
+        <article className="box late"><h2>Regra do sorteio</h2><p>{c.drawRule}</p></article>
         {(c.status || 'active') === 'active' && <StatusShare campaign={c}/>}
       </section>
 
@@ -203,7 +203,7 @@ export default function Campaign() {
               <small className="guestPrivacy">Dados privados, utilizados apenas para sua reserva e contato relacionado à campanha.</small>
               {error&&<div className="error" role="alert">{error}</div>}
               <button type="submit" disabled={busy||!selected.length} className="btn primary wide">
-                {busy?'Reservando…':'Reservar por 30 minutos sem cadastro'}
+                {busy?'Reservando…':'Reservar números'}
               </button>
             </form>
             <div className="pix"><small>Ao reservar, aparece o Pix com o valor já preenchido, pago direto ao organizador.</small>

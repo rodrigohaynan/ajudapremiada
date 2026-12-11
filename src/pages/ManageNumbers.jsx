@@ -118,77 +118,76 @@ export default function ManageNumbers() {
 
   const archived = campaign.status === 'archived'
 
-  return <main className="shell page manageNumbers">
+  return <main className="shell page adminPage manageNumbers">
     {campaign.ownerId === user.id ? <Link className="back" to="/painel">Voltar ao painel</Link> : <Link className="back" to="/admin">Voltar ao admin</Link>}
-    <div className="pageTitle">
-      <h1>Gerenciar números</h1>
-      <p><Link to={`/campanha/${campaign.slug}`}>{campaign.title}</Link></p>
+    <div className="adminHead">
+      <div>
+        <h1>Gerenciar números</h1>
+        <p><Link to={`/campanha/${campaign.slug}`}>{campaign.title}</Link></p>
+      </div>
+      <button type="button" className="btn ghost adminReload" onClick={() => { setLoading(false); load() }}>Atualizar</button>
     </div>
 
-    <div className="infoCards manageSummary">
-      <article><small>Pagos</small><b>{summary.paidNumbers} {summary.paidNumbers === 1 ? 'número' : 'números'}</b><small>{money(summary.paidAmount)}</small></article>
-      <article><small>Aguardando pagamento</small><b>{summary.openNumbers} {summary.openNumbers === 1 ? 'número' : 'números'}</b><small>{money(summary.openAmount)}</small></article>
-      <article><small>Livres</small><b>{summary.free}</b><small>de {campaign.quantity}</small></article>
+    <div className="adminStats three">
+      <article><small>Pagos</small><b>{summary.paidNumbers}</b><span>{money(summary.paidAmount)}</span></article>
+      <article><small>Aguardando</small><b>{summary.openNumbers}</b><span>{money(summary.openAmount)}</span></article>
+      <article><small>Livres</small><b>{summary.free}</b><span>de {campaign.quantity}</span></article>
     </div>
 
     {archived && <p className="archivedNotice">Campanha arquivada: somente consulta.</p>}
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <div className="success" role="status">{notice}</div>}
 
-    {!archived && <div className="manageActions">
-      <button type="button" className="btn primary" onClick={() => setSaleOpen(o => !o)} aria-expanded={saleOpen}>
-        {saleOpen ? 'Fechar venda manual' : 'Registrar venda manual'}
-      </button>
-      <button type="button" className="btn ghost" onClick={() => { setLoading(false); load() }}>Atualizar</button>
-    </div>}
+    {!archived && <button type="button" className={'btn ' + (saleOpen ? 'ghost' : 'primary') + ' saleToggle'} onClick={() => setSaleOpen(o => !o)} aria-expanded={saleOpen}>
+      {saleOpen ? 'Fechar venda manual' : 'Registrar venda manual'}
+    </button>}
 
     {saleOpen && !archived && <ManualSale campaign={campaign} rows={numberRows}
       onDone={async msg => { setSaleOpen(false); setNotice(msg); setError(''); await load() }} />}
 
-    <div className="manageTools">
+    <div className="adminTools">
       <label><span className="srOnly">Buscar</span>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nome, celular, número ou valor" inputMode="search" />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar nome, celular ou número" inputMode="search" />
       </label>
-      <div className="chips" role="tablist" aria-label="Situação">
+      <div className="adminFilters" role="tablist" aria-label="Situação">
         {FILTERS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={filter === key}
           className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{label} <b>{counts[key]}</b></button>)}
       </div>
+      <p className="manageTip">Para achar um Pix no extrato, procure pelo <b>valor exato</b> e pelo <b>nome</b>. Nas reservas feitas pelo site, o identificador também vai no código Pix.</p>
     </div>
-    <p className="manageTip">Para achar um Pix no extrato, procure pelo <b>valor exato</b> e pelo <b>nome</b> de quem reservou. Nas reservas feitas pelo site, o identificador também vai no código Pix.</p>
 
-    <section className="reservations">
+    <section className="adminList">
       {shown.map(p => {
         const st = STATUS[p.status] || { label: p.status, tone: 'off' }
         const open = ['pending_payment', 'proof_review', 'expired'].includes(p.status)
         const phone = p.phone ? `(${p.ddd}) ${p.phone.replace(/(\d{4,5})(\d{4})$/, '$1-$2')}` : ''
-        return <article key={p.id} className={'reservation tone-' + st.tone}>
-          <header>
-            <h3>{p.name}</h3>
-            <span className="badge">{st.label}</span>
-            {p.origin === 'organizer' && <span className="badge plain">Venda manual</span>}
-          </header>
-          <div className="resBody">
-            <p className="resAmount">{money(p.amount)}</p>
-            <p>Números: <b>{p.numbers.map(n => pad(n, campaign.quantity)).join(', ')}</b></p>
-            <p className="resMeta">
-              {p.origin === 'organizer' ? `Registrada em ${when(p.createdAt)}` : `Reservada em ${when(p.createdAt)}`}
-              {p.status === 'paid' && p.paidAt && p.origin !== 'organizer' ? ` · paga em ${when(p.paidAt)}` : ''}
-              {(p.status === 'pending_payment' || p.status === 'proof_review') && p.expiresAt ? ` · vale até ${when(p.expiresAt)}` : ''}
-              {p.status === 'expired' && p.expiresAt ? ` · venceu em ${when(p.expiresAt)}` : ''}
-            </p>
-            {p.origin !== 'organizer' && <p className="resMeta">Identificador no Pix: <code>{pixRef(p.id)}</code></p>}
-            {(phone || p.email) && <p className="resContact">
-              {phone && <a href={`https://wa.me/55${p.ddd}${p.phone}`} target="_blank" rel="noopener noreferrer">WhatsApp {phone}</a>}
-              {p.email && <span>{p.email}</span>}
-            </p>}
+        const deadline = (p.status === 'pending_payment' || p.status === 'proof_review') && p.expiresAt ? `Vale até ${when(p.expiresAt)}`
+          : p.status === 'expired' && p.expiresAt ? `Venceu em ${when(p.expiresAt)}`
+            : p.status === 'paid' && p.paidAt && p.origin !== 'organizer' ? `Paga em ${when(p.paidAt)}` : ''
+        return <article key={p.id} className={'adminCard tone-' + st.tone}>
+          <div className="acTop">
+            <span className="acStatus">{st.label}</span>
+            {p.origin === 'organizer' && <span className="acSeal">Venda manual</span>}
+            <small>{when(p.createdAt)}</small>
           </div>
-          {!archived && <footer>
+          <h3>{p.name}</h3>
+          <div className="acSales">
+            <div className="acMoney"><b>{money(p.amount)}</b><small>{p.numbers.length === 1 ? '1 número' : `${p.numbers.length} números`}</small></div>
+            <p className="acNumbers">{p.numbers.map(n => pad(n)).join(', ')}</p>
+          </div>
+          {deadline && <p className={'acWho' + (p.status === 'expired' ? ' late' : '')}>{deadline}</p>}
+          {p.origin !== 'organizer' && <p className="acPix">Identificador no Pix <code>{pixRef(p.id)}</code></p>}
+          {(phone || p.email) && <p className="acContact">
+            {phone && <a href={`https://wa.me/55${p.ddd}${p.phone}`} target="_blank" rel="noopener noreferrer">WhatsApp {phone}</a>}
+            {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+          </p>}
+          {!archived && (open || p.status === 'paid' || proofs[p.id]) && <div className="acActions">
             {open && <button type="button" className="btn primary" disabled={!!busy} onClick={() => act(p, 'paid')}>Marcar como pago</button>}
             {proofs[p.id] && <a className="btn ghost" href={proofs[p.id]} target="_blank" rel="noopener noreferrer">Ver comprovante</a>}
             {open && <button type="button" className="btn ghost" disabled={!!busy} onClick={() => act(p, 'extend')}>Dar mais 24h</button>}
-            {open && <button type="button" className="linkbtn danger" disabled={!!busy} onClick={() => act(p, 'release')}>Liberar números</button>}
-            {p.status === 'paid' && <button type="button" className="linkbtn danger" disabled={!!busy} onClick={() => act(p, 'release')}>Desfazer pagamento</button>}
-          </footer>}
+            {open && <button type="button" className="btn ghost acDanger" disabled={!!busy} onClick={() => act(p, 'release')}>Liberar números</button>}
+            {p.status === 'paid' && <button type="button" className="btn ghost acDanger" disabled={!!busy} onClick={() => act(p, 'release')}>Desfazer pagamento</button>}
+          </div>}
         </article>
       })}
       {!shown.length && <div className="empty"><h2>{q ? 'Nada encontrado com essa busca' : 'Nenhuma reserva nesta situação'}</h2></div>}
