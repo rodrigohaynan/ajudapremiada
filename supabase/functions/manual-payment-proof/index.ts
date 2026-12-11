@@ -107,8 +107,16 @@ Deno.serve(async(req:Request)=>{
      p_participation_id:id,p_token_hash:hash
    });
    const current=Array.isArray(records)?records[0]:null;
-   if(!current||current.status!=="pending_payment"||Date.parse(current.expires_at)<=Date.now())
-     return reply({error:"A reserva de 30 minutos terminou ou já possui um comprovante."},409);
+   // Cada situação tem sua própria mensagem: antes, "já paga" aparecia como "prazo terminou".
+   if(!current)return reply({error:"Reserva não encontrada."},404);
+   if(current.status==="paid")
+     return reply({status:"paid",message:"O organizador já confirmou o seu pagamento. Não é preciso enviar comprovante."});
+   if(current.status==="proof_review")
+     return reply({error:"Esta reserva já tem um comprovante em conferência pelo organizador."},409);
+   if(current.status!=="pending_payment")
+     return reply({error:"Esta reserva foi cancelada pelo organizador."},409);
+   if(Date.parse(current.expires_at)<=Date.now())
+     return reply({error:"O prazo de 30 minutos para enviar o comprovante terminou."},409);
    const path=await uploadFile(id as string,file);
    try{
     const deadline=await rpc("manual_submit_proof",{
