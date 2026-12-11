@@ -21,6 +21,7 @@ export default function ManualProofForm({reservation,user,city,onChange,onReset}
     setBusy(true);setError('');setNote('')
     try{
       const data=await dataService.submitManualProof(reservation,file)
+      if(data.status==='paid'){onChange({...reservation,status:'paid'});setNote(data.message);return}
       onChange({...reservation,status:data.status,expiresAt:data.expiresAt,proofSubmittedAt:new Date().toISOString()})
       setNote('Comprovante recebido. Seus números ficam reservados por até 3 dias para avaliação do organizador.')
     }catch(err){setError(err.message||'Não foi possível enviar o comprovante.')}
